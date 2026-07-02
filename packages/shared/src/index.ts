@@ -21,3 +21,5 @@ export {
   SIDECAR_SCHEMA_VERSION,
 } from './sidecar';
 export type { SyncMarker, PursuitModel, FixationModel, StimulusModel, Sidecar } from './sidecar';
+export { captureContextSchema } from './context';
+export type { CaptureContext } from './context';
