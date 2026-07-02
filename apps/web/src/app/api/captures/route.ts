@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { sidecarSchema } from "@valk/shared";
+import { sidecarSchema, captureContextSchema } from "@valk/shared";
 import { getStore, type CaptureRecord } from "@/lib/observability/db";
 import { computeTimeMap } from "@/lib/observability/flash-detect";
 import { checkDebugKey, unauthorized, NO_LEAK_HEADERS } from "@/lib/observability/auth";
@@ -45,6 +45,17 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ ok: false, error: "sidecar invalide" }, { status: 400 });
   }
+  // Contexte étiqueté (optionnel) — best-effort, jamais bloquant.
+  let context = null;
+  const contextStr = form.get("context");
+  if (typeof contextStr === "string") {
+    try {
+      const parsed = captureContextSchema.safeParse(JSON.parse(contextStr));
+      if (parsed.success) context = parsed.data;
+    } catch {
+      /* JSON invalide → contexte ignoré */
+    }
+  }
 
   const id = newCaptureId(sessionId.slice(0, 48));
   const dir = join(mediaRoot(), id);
@@ -72,6 +83,7 @@ export async function POST(request: Request) {
     status: timeMap?.status ?? "sync_unverified",
     analysis: null,
     calibration: null,
+    context,
   };
   getStore().insertCapture(rec);
   return Response.json({ ok: true, captureId: id, timeMap });

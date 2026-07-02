@@ -48,6 +48,7 @@ describe.skipIf(!clipDir)("/api/captures/[id]/analyze (clip réel)", () => {
       status: timeMap.status,
       analysis: null,
       calibration: null,
+      context: null,
     });
   }, 60000);
 

@@ -65,17 +65,29 @@ describe("sqlite observability store", () => {
       status: "verified",
       analysis: null,
       calibration: null,
+      context: null,
     });
     store.setCaptureAnalysis("c1", { points: [], r: 0.7, facePct: 100, signFlipped: true, status: "ok" });
     expect(store.getCapture("c1")?.analysis?.r).toBeCloseTo(0.7);
     expect(store.listCaptures()[0].analysis?.status).toBe("ok");
   });
 
+  it("setCaptureContext met à jour et relit", () => {
+    const store = createSqliteStore(":memory:");
+    store.insertCapture({
+      id: "c3", sessionId: "s", createdAt: 1, clipPath: "/x.mov", size: 1,
+      sidecar: {} as never, timeMap: null, status: "verified", analysis: null, calibration: null, context: null,
+    });
+    store.setCaptureContext("c3", { state: "test", drinks: 2, localHour: 23 });
+    expect(store.getCapture("c3")?.context?.state).toBe("test");
+    expect(store.listCaptures()[0].context?.drinks).toBe(2);
+  });
+
   it("setCaptureCalibration met à jour et relit", () => {
     const store = createSqliteStore(":memory:");
     store.insertCapture({
       id: "c2", sessionId: "s", createdAt: 1, clipPath: "/x.mov", size: 1,
-      sidecar: {} as never, timeMap: null, status: "verified", analysis: null, calibration: null,
+      sidecar: {} as never, timeMap: null, status: "verified", analysis: null, calibration: null, context: null,
     });
     store.setCaptureCalibration("c2", { kind: "calibration", m: -70, c: 35, r2: 0.95, points: [], status: "ok" });
     expect(store.getCapture("c2")?.calibration?.r2).toBeCloseTo(0.95);

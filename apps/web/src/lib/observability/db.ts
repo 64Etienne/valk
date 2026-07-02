@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import type { LogBatch, LogEntry, DeviceContext, Sidecar } from "@valk/shared";
+import type { LogBatch, LogEntry, DeviceContext, Sidecar, CaptureContext } from "@valk/shared";
 import type { TimeMap } from "./flash-detect";
 import type { GazeSignal } from "../analysis/gaze";
 import type { CalibrationResult } from "../analysis/calibration";
@@ -50,6 +50,7 @@ export interface CaptureRecord {
   status: string;
   analysis: GazeSignal | null;
   calibration: CalibrationResult | null;
+  context: CaptureContext | null;
 }
 
 export interface CaptureSummary {
@@ -61,6 +62,7 @@ export interface CaptureSummary {
   status: string;
   analysis: GazeSignal | null;
   calibration: CalibrationResult | null;
+  context: CaptureContext | null;
 }
 
 export interface ObservabilityStore {
@@ -72,6 +74,7 @@ export interface ObservabilityStore {
   getCapture(id: string): CaptureRecord | null;
   setCaptureAnalysis(id: string, analysis: GazeSignal): void;
   setCaptureCalibration(id: string, calibration: CalibrationResult): void;
+  setCaptureContext(id: string, context: CaptureContext): void;
 }
 
 function migrate(db: SqliteDb): void {
@@ -116,6 +119,11 @@ function migrate(db: SqliteDb): void {
   } catch {
     /* colonne déjà présente */
   }
+  try {
+    db.exec(`ALTER TABLE captures ADD COLUMN context TEXT`);
+  } catch {
+    /* colonne déjà présente */
+  }
 }
 
 /**
@@ -156,11 +164,12 @@ export function createSqliteStore(path: string): ObservabilityStore {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const selCaptures = db.prepare(
-    `SELECT id, session_id, created_at, size, time_map, status, analysis, calibration FROM captures ORDER BY created_at DESC`,
+    `SELECT id, session_id, created_at, size, time_map, status, analysis, calibration, context FROM captures ORDER BY created_at DESC`,
   );
   const selCapture = db.prepare(`SELECT * FROM captures WHERE id = ?`);
   const updAnalysis = db.prepare(`UPDATE captures SET analysis = ? WHERE id = ?`);
   const updCalib = db.prepare(`UPDATE captures SET calibration = ? WHERE id = ?`);
+  const updContext = db.prepare(`UPDATE captures SET context = ? WHERE id = ?`);
 
   return {
     insertLogs(batch) {
@@ -222,6 +231,7 @@ export function createSqliteStore(path: string): ObservabilityStore {
         status: r.status as string,
         analysis: r.analysis != null ? (JSON.parse(r.analysis as string) as GazeSignal) : null,
         calibration: r.calibration != null ? (JSON.parse(r.calibration as string) as CalibrationResult) : null,
+        context: r.context != null ? (JSON.parse(r.context as string) as CaptureContext) : null,
       }));
     },
     getCapture(id) {
@@ -238,6 +248,7 @@ export function createSqliteStore(path: string): ObservabilityStore {
         status: r.status as string,
         analysis: r.analysis != null ? (JSON.parse(r.analysis as string) as GazeSignal) : null,
         calibration: r.calibration != null ? (JSON.parse(r.calibration as string) as CalibrationResult) : null,
+        context: r.context != null ? (JSON.parse(r.context as string) as CaptureContext) : null,
       };
     },
     setCaptureAnalysis(id, analysis) {
@@ -245,6 +256,9 @@ export function createSqliteStore(path: string): ObservabilityStore {
     },
     setCaptureCalibration(id, calibration) {
       updCalib.run(JSON.stringify(calibration), id);
+    },
+    setCaptureContext(id, context) {
+      updContext.run(JSON.stringify(context), id);
     },
   };
 }
