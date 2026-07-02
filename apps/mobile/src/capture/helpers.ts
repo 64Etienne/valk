@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import Constants from "expo-constants";
 import * as Brightness from "expo-brightness";
 import { File } from "expo-file-system";
-import type { Sidecar } from "@valk/shared";
+import type { Sidecar, CaptureContext } from "@valk/shared";
 import { logger } from "../observability/logger";
 
 /** Écrit le sidecar JSON à côté du clip. Renvoie son URI. */
@@ -51,6 +51,7 @@ export function useMaxBrightness(): void {
 export async function uploadCapture(
   clipUri: string,
   sidecar: Sidecar,
+  context?: CaptureContext,
 ): Promise<{ ok: boolean; captureId?: string; detail?: string }> {
   const extra = Constants.expoConfig?.extra as { apiBaseUrl?: string; debugKey?: string } | undefined;
   const base = extra?.apiBaseUrl ?? "";
@@ -59,6 +60,7 @@ export async function uploadCapture(
   form.append("clip", { uri: clipUri, name: "clip.mov", type: "video/quicktime" } as unknown as Blob);
   form.append("sidecar", JSON.stringify(sidecar));
   form.append("sessionId", sidecar.sessionId);
+  if (context) form.append("context", JSON.stringify(context));
   try {
     const res = await fetch(`${base.replace(/\/$/, "")}/api/captures`, {
       method: "POST",

@@ -14,6 +14,8 @@ import {
 import { logger } from "../src/observability/logger";
 import { saveSidecar, uploadCapture, useMaxBrightness } from "../src/capture/helpers";
 import { ClipPlayback } from "../src/capture/ClipPlayback";
+import { useCaptureState, buildContext } from "../src/capture/context";
+import { StateToggle } from "../src/capture/StateToggle";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 const DOT = 30;
@@ -41,11 +43,12 @@ export default function Calibration() {
   const [dotX, setDotX] = useState<number | null>(null);
   const [clip, setClip] = useState<{ uri: string; size: number | null; summary: string; sidecar: Sidecar } | null>(null);
   const [upload, setUpload] = useState<{ state: "idle" | "uploading" | "done" | "error"; msg?: string }>({ state: "idle" });
+  const [captureState, setCaptureState] = useCaptureState();
 
   const uploadClip = async () => {
     if (!clip) return;
     setUpload({ state: "uploading" });
-    const r = await uploadCapture(clip.uri, clip.sidecar);
+    const r = await uploadCapture(clip.uri, clip.sidecar, buildContext(captureState));
     setUpload({ state: r.ok ? "done" : "error", msg: r.detail });
   };
 
@@ -117,7 +120,7 @@ export default function Calibration() {
       setPhase("recorded");
       // Envoi AUTOMATIQUE au serveur (le bouton « Envoyer » reste dispo en secours)
       setUpload({ state: "uploading" });
-      const up = await uploadCapture(result.uri, sidecar);
+      const up = await uploadCapture(result.uri, sidecar, buildContext(captureState));
       setUpload({ state: up.ok ? "done" : "error", msg: up.detail });
     } catch (e) {
       setFlashOn(false);
@@ -182,6 +185,7 @@ export default function Calibration() {
         </View>
         {phase === "idle" && (
           <View style={styles.controls}>
+            <StateToggle value={captureState} onChange={setCaptureState} />
             <Pressable style={({ pressed }) => [styles.startBtn, pressed && styles.pressed]} onPress={run}>
               <Text style={styles.startText}>Lancer la calibration</Text>
             </Pressable>
