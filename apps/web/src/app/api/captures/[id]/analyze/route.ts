@@ -2,6 +2,8 @@ import { getStore } from "@/lib/observability/db";
 import { runExtraction, buildSignal, generateOverlay, selectPursuitWindow } from "@/lib/analysis/gaze";
 import { fitCalibration } from "@/lib/analysis/calibration";
 import { computePursuitMetrics } from "@/lib/analysis/metrics";
+import { computeBaseline } from "@/lib/analysis/baseline";
+import { computeDeviation } from "@/lib/analysis/deviation";
 import { checkDebugKey, unauthorized } from "@/lib/observability/auth";
 
 export const runtime = "nodejs";
@@ -29,6 +31,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const window = selectPursuitWindow(extraction, cap.sidecar, timeMap);
     if (window && window.length > 0) {
       signal.metrics = computePursuitMetrics(window, extraction.fps, calibRef, Date.now());
+      // Déviation C1 : baseline sobre du corpus (hors la capture courante)
+      const rows = getStore()
+        .listCaptures()
+        .filter((c) => c.id !== id)
+        .map((c) => ({ context: c.context, metrics: c.analysis?.metrics, syncVerified: c.timeMap?.status === "verified" }));
+      signal.deviation = computeDeviation(signal.metrics, computeBaseline(rows), cap.context);
     }
     getStore().setCaptureAnalysis(id, signal);
     await generateOverlay(cap.clipPath, signal); // best-effort (gère ses erreurs)
@@ -40,6 +48,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       facePct: signal.facePct,
       signFlipped: signal.signFlipped,
       metrics: signal.metrics ?? null,
+      deviation: signal.deviation ?? null,
     });
   } catch (e) {
     console.error("VALK analyze failed:", e);

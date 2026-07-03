@@ -4,6 +4,8 @@ import { getStore } from "@/lib/observability/db";
 import { AnalyzeButton } from "./AnalyzeButton";
 import { GazeChart } from "./GazeChart";
 import { CalibChart } from "./CalibChart";
+import { ContextEditor } from "./ContextEditor";
+import { computeBaseline } from "@/lib/analysis/baseline";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -80,6 +82,13 @@ export default async function DebugPage({
   const sessions = store.listSessions();
   const logs = sid ? store.getSessionLogs(sid) : [];
   const captures = store.listCaptures();
+  const baseline = computeBaseline(
+    captures.map((c) => ({
+      context: c.context,
+      metrics: c.analysis?.metrics,
+      syncVerified: c.timeMap?.status === "verified",
+    })),
+  );
   const keyParam = encodeURIComponent(key ?? "");
   const href = (s: string) => `/debug?key=${keyParam}&sid=${encodeURIComponent(s)}`;
 
@@ -90,6 +99,35 @@ export default async function DebugPage({
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">
             Captures ({captures.length})
           </h2>
+          <div className="mb-3 rounded-xl bg-white/5 p-3 ring-1 ring-white/10">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Baseline sobre</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ring-1 ${
+                  baseline.ready
+                    ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                    : "bg-amber-500/15 text-amber-300 ring-amber-500/30"
+                }`}
+              >
+                {baseline.ready ? `prête · n=${baseline.n}` : `${baseline.n}/3`}
+              </span>
+            </div>
+            {baseline.n > 0 && (
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 font-mono text-[11px] text-zinc-400">
+                {(["gain", "lagMs", "rmse", "saccadesPerSec"] as const).map((k) =>
+                  baseline.metrics[k].sd != null ? (
+                    <span key={k}>
+                      {k}={baseline.metrics[k].mean.toFixed(k === "lagMs" ? 0 : 3)}±
+                      {baseline.metrics[k].sd!.toFixed(k === "lagMs" ? 0 : 3)}
+                    </span>
+                  ) : null,
+                )}
+              </div>
+            )}
+            {!baseline.ready && (
+              <p className="mt-1 text-[11px] text-zinc-500">Fais ≥3 captures « Sobre » pour activer la déviation.</p>
+            )}
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {captures.map((c) => (
               <div key={c.id} className="rounded-xl bg-white/5 p-4 ring-1 ring-white/10">
@@ -120,6 +158,7 @@ export default async function DebugPage({
                 >
                   ▶ clip
                 </a>
+                <ContextEditor id={c.id} keyParam={keyParam} current={c.context} />
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <AnalyzeButton id={c.id} keyParam={keyParam} />
                   {c.analysis && (
@@ -161,6 +200,21 @@ export default async function DebugPage({
                         {c.analysis.metrics.calibrationR2 != null &&
                           ` · calib R²=${c.analysis.metrics.calibrationR2.toFixed(2)}`}
                       </p>
+                    )}
+                    {c.analysis.deviation && (
+                      <div
+                        className={`mt-1 rounded-lg p-2 text-[11px] ring-1 ${
+                          c.analysis.deviation.band === "marquée"
+                            ? "bg-red-500/15 text-red-300 ring-red-500/30"
+                            : c.analysis.deviation.band === "légère"
+                              ? "bg-amber-500/15 text-amber-300 ring-amber-500/30"
+                              : "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                        }`}
+                      >
+                        <span className="font-semibold">Déviation {c.analysis.deviation.band}</span>
+                        {` · score ${c.analysis.deviation.alcoholScore.toFixed(2)} · confiance ${c.analysis.deviation.confidence}`}
+                        <span className="mt-0.5 block text-zinc-500">{c.analysis.deviation.caveats[0]}</span>
+                      </div>
                     )}
                   </div>
                 )}

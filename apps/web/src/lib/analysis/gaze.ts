@@ -84,6 +84,8 @@ export interface GazeSignal {
   status: "ok" | "gaze_unreliable" | "sync_unverified" | "failed";
   /** Métriques B3 (gain calibré, lag, RMSE, saccades) — optionnel, rétro-compatible. */
   metrics?: import("./metrics").PursuitMetrics;
+  /** Rapport de déviation C1 (vs baseline sobre) — optionnel, rétro-compatible. */
+  deviation?: import("./deviation").DeviationReport;
 }
 
 const FACE_MIN_PCT = 60;
