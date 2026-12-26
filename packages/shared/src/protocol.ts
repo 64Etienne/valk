@@ -8,12 +8,16 @@
 
 export const PROTOCOL_VERSION = 2;
 
-/** Marqueur de synchro : flash SOMBRE 200 ms, pause 200 ms, 100 ms (l'écran est clair sinon). */
+/**
+ * Marqueur de synchro : deux flashs SOMBRES (l'écran est clair sinon). Leurs bords, à 0, 190, 405 et
+ * 515 ms, tombent chacun à un endroit différent entre deux images de la vidéo (33,3 ms), comme les
+ * graduations d'un pied à coulisse : la datation gagne en finesse.
+ */
 const MARK: ReadonlyArray<readonly [number, number]> = [
-  [0, 200],
-  [400, 100],
+  [0, 190],
+  [405, 110],
 ];
-const MARK_SPAN = 500;
+const MARK_SPAN = 515;
 const CALIB_X = [0.5, 0, 1, 0.25, 0.75];
 const CALIB_MS = 1200;
 const GAP_MS = 700;

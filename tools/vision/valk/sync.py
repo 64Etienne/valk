@@ -87,6 +87,22 @@ def _score(y: np.ndarray, w: np.ndarray) -> tuple[float, float]:
     return float((wm * ym).sum() / den), float((wm * ym).sum() / max(1e-12, (wm * wm).sum()))
 
 
+def _scan(t_ms: np.ndarray, dt: float, yd: np.ndarray, markers: list[Marker], bs: np.ndarray) -> np.ndarray:
+    """Corrélation modèle/mesure pour chaque décalage de `bs` (exposition pleine), par table au ms près."""
+    u0 = float(t_ms[0] - bs[-1]) - 2.0
+    u = np.arange(u0, float(t_ms[-1] - bs[0]) + 2.0, 1.0)  # temps du stimulus
+    tab = _expected(u, dt, markers, 0.0, 1.0)
+    y = yd - yd.mean()
+    ny = float(np.sqrt((y * y).sum())) + 1e-12
+    out = np.empty(len(bs))
+    for i in range(0, len(bs), 256):
+        b = bs[i : i + 256]
+        w = tab[np.rint(t_ms[None, :] - b[:, None] - u0).astype(np.int64)]
+        w = w - w.mean(axis=1, keepdims=True)
+        out[i : i + 256] = (w @ y) / (np.sqrt((w * w).sum(axis=1)) * ny + 1e-12)
+    return out
+
+
 def estimate_offset(
     t_s: np.ndarray,
     signal: np.ndarray,
@@ -109,17 +125,13 @@ def estimate_offset(
 
     first = min(m.onset_ms for m in markers)
     last = max(m.onset_ms + m.duration_ms for m in markers)
-    # b tel qu'au moins un front de marqueur tombe dans la vidéo
-    b_lo = t_ms[0] - last
-    b_hi = t_ms[-1] - first
-
-    def scan(bs: np.ndarray, e: float) -> np.ndarray:
-        return np.array([_score(yd, _expected(t_ms, dt, markers, b, e))[0] for b in bs])
-
+    # La vidéo couvre tout le test, à une seconde près (premier ou dernier marqueur coupé).
+    b_lo = t_ms[0] - first - 1000.0
+    b_hi = t_ms[-1] - last + 1000.0
     coarse = np.arange(b_lo, b_hi + 1e-9, 4.0)
     if len(coarse) < 3:
         return fail
-    sc = scan(coarse, 1.0)
+    sc = _scan(t_ms, dt, yd, markers, coarse)
     i0 = int(np.argmax(sc))
     b0 = float(coarse[i0])
     # meilleur pic concurrent : hors de ±1,5 image autour du pic principal

@@ -1,70 +1,60 @@
-import { describe, it, expect } from "vitest";
-import { computeDeviation } from "../deviation";
-import type { BaselineStats } from "../baseline";
-import type { PursuitMetrics } from "../metrics";
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { compare, normCdf, normPpf, tCdf } from "../deviation";
+import type { Features } from "../report";
 
-// baseline sobre : gain μ=0.9 σ=0.05, saccadesPerSec μ=0.2 σ=0.1, lagMs μ=60 σ=20, rmse μ=0.05 σ=0.02
-function baseline(ready = true): BaselineStats {
-  return {
-    ready,
-    n: ready ? 4 : 1,
-    metrics: {
-      gain: { mean: 0.9, sd: 0.05, n: 4 },
-      lagMs: { mean: 60, sd: 20, n: 4 },
-      rmse: { mean: 0.05, sd: 0.02, n: 4 },
-      saccadesPerSec: { mean: 0.2, sd: 0.1, n: 4 },
-      rPeak: { mean: 0.95, sd: 0.02, n: 4 },
-    },
-  };
+interface Case {
+  baseline: Features[];
+  current: Features;
+  expected: Record<string, unknown>;
+  z: (number | null)[];
 }
-function metrics(o: Partial<PursuitMetrics> = {}): PursuitMetrics {
-  return {
-    gain: 0.9, lagMs: 60, rPeak: 0.95, rmse: 0.05, saccades: 1, saccadesPerSec: 0.2,
-    calibrationId: "c", calibrationR2: 0.95, calibrationAgeMs: 1000, status: "ok", ...o,
-  };
-}
-/** Décalage cohérent de k σ dans le sens alcool sur les 4 métriques. */
-function shifted(k: number): PursuitMetrics {
-  return metrics({ gain: 0.9 - k * 0.05, saccadesPerSec: 0.2 + k * 0.1, lagMs: 60 + k * 20, rmse: 0.05 + k * 0.02 });
-}
+const cases = JSON.parse(
+  readFileSync(resolve(__dirname, "../../../../../../tools/vision/tests/fixtures/deviation_cases.json"), "utf8"),
+) as Case[];
 
-describe("computeDeviation", () => {
-  it("décalage cohérent 3σ sens alcool -> marquée, score>0, gain z<0, bacEstimate null", () => {
-    const d = computeDeviation(shifted(3), baseline(), null);
-    expect(d.alcoholScore).toBeCloseTo(3, 1);
-    expect(d.band).toBe("marquée");
-    expect(d.confidence).toBe("moderate");
-    expect(d.bacEstimate).toBeNull();
-    expect(d.perMetric.find((p) => p.key === "gain")!.z).toBeLessThan(0);
+describe("comparaison à la référence", () => {
+  it("donne les mêmes résultats que la version Python calibrée par simulation", () => {
+    expect(cases.length).toBeGreaterThan(20);
+    for (const c of cases) {
+      const r = compare(c.baseline, c.current);
+      expect(r.ready).toBe(c.expected.ready);
+      expect(r.level).toBe(c.expected.level);
+      expect(r.profile ?? null).toBe(c.expected.profile ?? null);
+      for (const k of ["score", "p", "power05"] as const) {
+        const e = c.expected[k] as number | null | undefined;
+        if (e == null) expect(r[k] ?? null).toBeNull();
+        else expect(r[k]!).toBeCloseTo(e, 6);
+      }
+      r.items.forEach((it, i) => {
+        if (c.z[i] == null) expect(it.z).toBeNull();
+        else expect(it.z!).toBeCloseTo(c.z[i]!, 6);
+      });
+      expect(r.bacEstimate).toBeNull();
+    }
   });
 
-  it("métriques au normal -> band aucune", () => {
-    expect(computeDeviation(metrics(), baseline(), null).band).toBe("aucune");
+  it("valeurs de référence des lois (tables)", () => {
+    expect(tCdf(2.228, 10)).toBeCloseTo(0.975, 4);
+    expect(tCdf(-1.943, 6)).toBeCloseTo(0.05, 4);
+    expect(tCdf(0, 5)).toBeCloseTo(0.5, 12);
+    expect(normCdf(1.959964)).toBeCloseTo(0.975, 6);
+    expect(normCdf(-4)).toBeCloseTo(3.167e-5, 8);
+    expect(normPpf(0.99)).toBeCloseTo(2.326348, 5);
   });
 
-  it("bandes : ~1.2σ cohérent -> légère ; ~2.5σ -> marquée", () => {
-    expect(computeDeviation(shifted(1.2), baseline(), null).band).toBe("légère");
-    expect(computeDeviation(shifted(2.5), baseline(), null).band).toBe("marquée");
+  it("refuse de comparer avec moins de 3 séances sobres", () => {
+    const f = { gainFast: 0.8, catchupAmp: 1.6, saccLatency: 190, holdDrift: 0.1 };
+    const r = compare([f, f], f);
+    expect(r.ready).toBe(false);
+    expect(r.reason).toContain("2/3");
   });
 
-  it("décalage incohérent (gain↓ mais saccades↓) -> se compense -> pas marquée", () => {
-    const d = computeDeviation(metrics({ gain: 0.75, saccadesPerSec: 0.0 }), baseline(), null);
-    expect(Math.abs(d.alcoholScore)).toBeLessThan(2);
-  });
-
-  it("baseline non prête -> confidence low", () => {
-    expect(computeDeviation(shifted(3), baseline(false), null).confidence).toBe("low");
-  });
-
-  it("fenêtre circadienne / éveil long -> caveat fatigue", () => {
-    const d = computeDeviation(metrics(), baseline(), { state: "test", hoursAwake: 18 });
-    expect(d.caveats.some((c) => /fatigue/i.test(c))).toBe(true);
-  });
-
-  it("métrique sans sd exclue du score", () => {
-    const b = baseline();
-    b.metrics.gain.sd = null;
-    const d = computeDeviation(shifted(3), b, null);
-    expect(d.perMetric.some((p) => p.key === "gain")).toBe(false);
+  it("trois séances identiques ne rendent pas la moindre variation suspecte", () => {
+    const f = { gainFast: 0.8, catchupAmp: 1.6, saccLatency: 190, holdDrift: 0.1 };
+    const r = compare([f, f, f], { gainFast: 0.78, catchupAmp: 1.7, saccLatency: 194, holdDrift: 0.2 });
+    expect(r.level).toBe("normal"); // un z-score classique serait infini ici
   });
 });

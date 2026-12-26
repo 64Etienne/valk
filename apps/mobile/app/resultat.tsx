@@ -99,6 +99,11 @@ export default function Resultat() {
             ) : (
               <Text style={ui.body}>{v.detail}</Text>
             )}
+            {c.notes.map((n) => (
+              <Text key={n} style={[ui.small, { color: C.warn }]}>
+                {n}
+              </Text>
+            ))}
           </View>
 
           {c.quality && c.quality.issues.length > 0 && (
@@ -113,7 +118,7 @@ export default function Resultat() {
             </View>
           )}
 
-          {c.job.status === "done" && c.quality?.usable && c.deviation && (
+          {c.job.status === "done" && c.quality?.usable && c.deviation?.items.some((i) => i.value != null) && (
             <View style={ui.card}>
               <Text style={ui.h2}>Tes mesures</Text>
               {c.deviation.items.map((i) => (

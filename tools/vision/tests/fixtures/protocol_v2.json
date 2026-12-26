@@ -6,37 +6,37 @@
    {
     "kind": "dark",
     "scheduledMs": 0.0,
-    "durationMs": 200.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 400.0,
-    "durationMs": 100.0,
+    "scheduledMs": 405.0,
+    "durationMs": 110.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 39300.0,
-    "durationMs": 200.0,
+    "scheduledMs": 39315.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 39700.0,
-    "durationMs": 100.0,
+    "scheduledMs": 39720.0,
+    "durationMs": 110.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 93267.0,
-    "durationMs": 200.0,
+    "scheduledMs": 93297.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 93667.0,
-    "durationMs": 100.0,
+    "scheduledMs": 93702.0,
+    "durationMs": 110.0,
     "polarity": -1
    }
   ],
@@ -47,27 +47,27 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 1200.0,
+      "startMs": 1215.0,
       "durMs": 1200.0
      },
      {
       "x": 0.0,
-      "startMs": 2400.0,
+      "startMs": 2415.0,
       "durMs": 1200.0
      },
      {
       "x": 1.0,
-      "startMs": 3600.0,
+      "startMs": 3615.0,
       "durMs": 1200.0
      },
      {
       "x": 0.25,
-      "startMs": 4800.0,
+      "startMs": 4815.0,
       "durMs": 1200.0
      },
      {
       "x": 0.75,
-      "startMs": 6000.0,
+      "startMs": 6015.0,
       "durMs": 1200.0
      }
     ]
@@ -78,7 +78,7 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 7200.0,
+      "startMs": 7215.0,
       "durMs": 900.0
      }
     ]
@@ -90,7 +90,7 @@
     "freqHz": 0.2,
     "center": 0.5,
     "amplitude": 0.5,
-    "startMs": 8100.0,
+    "startMs": 8115.0,
     "durationMs": 15000.0
    },
    {
@@ -99,7 +99,7 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 23100.0,
+      "startMs": 23115.0,
       "durMs": 900.0
      }
     ]
@@ -111,7 +111,7 @@
     "freqHz": 0.4,
     "center": 0.5,
     "amplitude": 0.5,
-    "startMs": 24000.0,
+    "startMs": 24015.0,
     "durationMs": 15000.0
    },
    {
@@ -120,106 +120,106 @@
     "steps": [
      {
       "x": 0.5,
-      "startMs": 40500.0
+      "startMs": 40530.0
      },
      {
       "x": 0.0,
-      "startMs": 41500.0
+      "startMs": 41530.0
      },
      {
       "x": 0.75,
-      "startMs": 42451.0
+      "startMs": 42481.0
      },
      {
       "x": 0.25,
-      "startMs": 43886.0
+      "startMs": 43916.0
      },
      {
       "x": 1.0,
-      "startMs": 44900.0
+      "startMs": 44930.0
      },
      {
       "x": 0.0,
-      "startMs": 46039.0
+      "startMs": 46069.0
      },
      {
       "x": 0.5,
-      "startMs": 47385.0
+      "startMs": 47415.0
      },
      {
       "x": 1.0,
-      "startMs": 48621.0
+      "startMs": 48651.0
      },
      {
       "x": 0.25,
-      "startMs": 50007.0
+      "startMs": 50037.0
      },
      {
       "x": 1.0,
-      "startMs": 51214.0
+      "startMs": 51244.0
      },
      {
       "x": 0.5,
-      "startMs": 52711.0
+      "startMs": 52741.0
      },
      {
       "x": 0.0,
-      "startMs": 54191.0
+      "startMs": 54221.0
      },
      {
       "x": 1.0,
-      "startMs": 55347.0
+      "startMs": 55377.0
      },
      {
       "x": 0.5,
-      "startMs": 56639.0
+      "startMs": 56669.0
      },
      {
       "x": 0.0,
-      "startMs": 58116.0
+      "startMs": 58146.0
      },
      {
       "x": 1.0,
-      "startMs": 59531.0
+      "startMs": 59561.0
      },
      {
       "x": 0.5,
-      "startMs": 60607.0
+      "startMs": 60637.0
      },
      {
       "x": 0.0,
-      "startMs": 61756.0
+      "startMs": 61786.0
      },
      {
       "x": 0.75,
-      "startMs": 62965.0
+      "startMs": 62995.0
      },
      {
       "x": 0.25,
-      "startMs": 64339.0
+      "startMs": 64369.0
      },
      {
       "x": 1.0,
-      "startMs": 65566.0
+      "startMs": 65596.0
      },
      {
       "x": 0.25,
-      "startMs": 66522.0
+      "startMs": 66552.0
      },
      {
       "x": 1.0,
-      "startMs": 67681.0
+      "startMs": 67711.0
      },
      {
       "x": 0.25,
-      "startMs": 69088.0
+      "startMs": 69118.0
      },
      {
       "x": 0.75,
-      "startMs": 70452.0
+      "startMs": 70482.0
      }
     ],
-    "endMs": 71467.0
+    "endMs": 71497.0
    },
    {
     "type": "hold",
@@ -229,7 +229,7 @@
     "points": [
      {
       "x": 0.75,
-      "startMs": 75267.0,
+      "startMs": 75297.0,
       "durMs": 6000.0
      }
     ]
@@ -242,13 +242,13 @@
     "points": [
      {
       "x": 0.25,
-      "startMs": 85267.0,
+      "startMs": 85297.0,
       "durMs": 6000.0
      }
     ]
    }
   ],
-  "durationMs": 93767.0
+  "durationMs": 93812.0
  },
  "12345": {
   "protocolVersion": 2,
@@ -257,37 +257,37 @@
    {
     "kind": "dark",
     "scheduledMs": 0.0,
-    "durationMs": 200.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 400.0,
-    "durationMs": 100.0,
+    "scheduledMs": 405.0,
+    "durationMs": 110.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 39300.0,
-    "durationMs": 200.0,
+    "scheduledMs": 39315.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 39700.0,
-    "durationMs": 100.0,
+    "scheduledMs": 39720.0,
+    "durationMs": 110.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 92402.0,
-    "durationMs": 200.0,
+    "scheduledMs": 92432.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 92802.0,
-    "durationMs": 100.0,
+    "scheduledMs": 92837.0,
+    "durationMs": 110.0,
     "polarity": -1
    }
   ],
@@ -298,27 +298,27 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 1200.0,
+      "startMs": 1215.0,
       "durMs": 1200.0
      },
      {
       "x": 0.0,
-      "startMs": 2400.0,
+      "startMs": 2415.0,
       "durMs": 1200.0
      },
      {
       "x": 1.0,
-      "startMs": 3600.0,
+      "startMs": 3615.0,
       "durMs": 1200.0
      },
      {
       "x": 0.25,
-      "startMs": 4800.0,
+      "startMs": 4815.0,
       "durMs": 1200.0
      },
      {
       "x": 0.75,
-      "startMs": 6000.0,
+      "startMs": 6015.0,
       "durMs": 1200.0
      }
     ]
@@ -329,7 +329,7 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 7200.0,
+      "startMs": 7215.0,
       "durMs": 900.0
      }
     ]
@@ -341,7 +341,7 @@
     "freqHz": 0.2,
     "center": 0.5,
     "amplitude": 0.5,
-    "startMs": 8100.0,
+    "startMs": 8115.0,
     "durationMs": 15000.0
    },
    {
@@ -350,7 +350,7 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 23100.0,
+      "startMs": 23115.0,
       "durMs": 900.0
      }
     ]
@@ -362,7 +362,7 @@
     "freqHz": 0.4,
     "center": 0.5,
     "amplitude": 0.5,
-    "startMs": 24000.0,
+    "startMs": 24015.0,
     "durationMs": 15000.0
    },
    {
@@ -371,106 +371,106 @@
     "steps": [
      {
       "x": 0.5,
-      "startMs": 40500.0
+      "startMs": 40530.0
      },
      {
       "x": 0.0,
-      "startMs": 41500.0
+      "startMs": 41530.0
      },
      {
       "x": 1.0,
-      "startMs": 42835.0
+      "startMs": 42865.0
      },
      {
       "x": 0.25,
-      "startMs": 44300.0
+      "startMs": 44330.0
      },
      {
       "x": 0.75,
-      "startMs": 45632.0
+      "startMs": 45662.0
      },
      {
       "x": 0.25,
-      "startMs": 46780.0
+      "startMs": 46810.0
      },
      {
       "x": 0.75,
-      "startMs": 48077.0
+      "startMs": 48107.0
      },
      {
       "x": 0.25,
-      "startMs": 48985.0
+      "startMs": 49015.0
      },
      {
       "x": 0.75,
-      "startMs": 49945.0
+      "startMs": 49975.0
      },
      {
       "x": 0.0,
-      "startMs": 50900.0
+      "startMs": 50930.0
      },
      {
       "x": 0.5,
-      "startMs": 51991.0
+      "startMs": 52021.0
      },
      {
       "x": 1.0,
-      "startMs": 53381.0
+      "startMs": 53411.0
      },
      {
       "x": 0.0,
-      "startMs": 54639.0
+      "startMs": 54669.0
      },
      {
       "x": 0.75,
-      "startMs": 55701.0
+      "startMs": 55731.0
      },
      {
       "x": 0.0,
-      "startMs": 56677.0
+      "startMs": 56707.0
      },
      {
       "x": 1.0,
-      "startMs": 58089.0
+      "startMs": 58119.0
      },
      {
       "x": 0.5,
-      "startMs": 59441.0
+      "startMs": 59471.0
      },
      {
       "x": 1.0,
-      "startMs": 60813.0
+      "startMs": 60843.0
      },
      {
       "x": 0.25,
-      "startMs": 61925.0
+      "startMs": 61955.0
      },
      {
       "x": 0.75,
-      "startMs": 63359.0
+      "startMs": 63389.0
      },
      {
       "x": 0.0,
-      "startMs": 64288.0
+      "startMs": 64318.0
      },
      {
       "x": 0.5,
-      "startMs": 65705.0
+      "startMs": 65735.0
      },
      {
       "x": 0.0,
-      "startMs": 66751.0
+      "startMs": 66781.0
      },
      {
       "x": 0.75,
-      "startMs": 68029.0
+      "startMs": 68059.0
      },
      {
       "x": 0.25,
-      "startMs": 69403.0
+      "startMs": 69433.0
      }
     ],
-    "endMs": 70602.0
+    "endMs": 70632.0
    },
    {
     "type": "hold",
@@ -480,7 +480,7 @@
     "points": [
      {
       "x": 0.75,
-      "startMs": 74402.0,
+      "startMs": 74432.0,
       "durMs": 6000.0
      }
     ]
@@ -493,13 +493,13 @@
     "points": [
      {
       "x": 0.25,
-      "startMs": 84402.0,
+      "startMs": 84432.0,
       "durMs": 6000.0
      }
     ]
    }
   ],
-  "durationMs": 92902.0
+  "durationMs": 92947.0
  },
  "2147483646": {
   "protocolVersion": 2,
@@ -508,37 +508,37 @@
    {
     "kind": "dark",
     "scheduledMs": 0.0,
-    "durationMs": 200.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 400.0,
-    "durationMs": 100.0,
+    "scheduledMs": 405.0,
+    "durationMs": 110.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 39300.0,
-    "durationMs": 200.0,
+    "scheduledMs": 39315.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 39700.0,
-    "durationMs": 100.0,
+    "scheduledMs": 39720.0,
+    "durationMs": 110.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 90933.0,
-    "durationMs": 200.0,
+    "scheduledMs": 90963.0,
+    "durationMs": 190.0,
     "polarity": -1
    },
    {
     "kind": "dark",
-    "scheduledMs": 91333.0,
-    "durationMs": 100.0,
+    "scheduledMs": 91368.0,
+    "durationMs": 110.0,
     "polarity": -1
    }
   ],
@@ -549,27 +549,27 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 1200.0,
+      "startMs": 1215.0,
       "durMs": 1200.0
      },
      {
       "x": 0.0,
-      "startMs": 2400.0,
+      "startMs": 2415.0,
       "durMs": 1200.0
      },
      {
       "x": 1.0,
-      "startMs": 3600.0,
+      "startMs": 3615.0,
       "durMs": 1200.0
      },
      {
       "x": 0.25,
-      "startMs": 4800.0,
+      "startMs": 4815.0,
       "durMs": 1200.0
      },
      {
       "x": 0.75,
-      "startMs": 6000.0,
+      "startMs": 6015.0,
       "durMs": 1200.0
      }
     ]
@@ -580,7 +580,7 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 7200.0,
+      "startMs": 7215.0,
       "durMs": 900.0
      }
     ]
@@ -592,7 +592,7 @@
     "freqHz": 0.2,
     "center": 0.5,
     "amplitude": 0.5,
-    "startMs": 8100.0,
+    "startMs": 8115.0,
     "durationMs": 15000.0
    },
    {
@@ -601,7 +601,7 @@
     "points": [
      {
       "x": 0.5,
-      "startMs": 23100.0,
+      "startMs": 23115.0,
       "durMs": 900.0
      }
     ]
@@ -613,7 +613,7 @@
     "freqHz": 0.4,
     "center": 0.5,
     "amplitude": 0.5,
-    "startMs": 24000.0,
+    "startMs": 24015.0,
     "durationMs": 15000.0
    },
    {
@@ -622,106 +622,106 @@
     "steps": [
      {
       "x": 0.5,
-      "startMs": 40500.0
+      "startMs": 40530.0
      },
      {
       "x": 1.0,
-      "startMs": 41500.0
+      "startMs": 41530.0
      },
      {
       "x": 0.25,
-      "startMs": 42949.0
+      "startMs": 42979.0
      },
      {
       "x": 0.75,
-      "startMs": 43914.0
+      "startMs": 43944.0
      },
      {
       "x": 0.0,
-      "startMs": 45300.0
+      "startMs": 45330.0
      },
      {
       "x": 1.0,
-      "startMs": 46561.0
+      "startMs": 46591.0
      },
      {
       "x": 0.5,
-      "startMs": 47615.0
+      "startMs": 47645.0
      },
      {
       "x": 0.0,
-      "startMs": 48779.0
+      "startMs": 48809.0
      },
      {
       "x": 0.75,
-      "startMs": 49793.0
+      "startMs": 49823.0
      },
      {
       "x": 0.0,
-      "startMs": 50986.0
+      "startMs": 51016.0
      },
      {
       "x": 0.5,
-      "startMs": 51889.0
+      "startMs": 51919.0
      },
      {
       "x": 1.0,
-      "startMs": 52809.0
+      "startMs": 52839.0
      },
      {
       "x": 0.0,
-      "startMs": 54053.0
+      "startMs": 54083.0
      },
      {
       "x": 0.5,
-      "startMs": 55161.0
+      "startMs": 55191.0
      },
      {
       "x": 1.0,
-      "startMs": 56084.0
+      "startMs": 56114.0
      },
      {
       "x": 0.0,
-      "startMs": 57069.0
+      "startMs": 57099.0
      },
      {
       "x": 0.5,
-      "startMs": 58393.0
+      "startMs": 58423.0
      },
      {
       "x": 1.0,
-      "startMs": 59644.0
+      "startMs": 59674.0
      },
      {
       "x": 0.25,
-      "startMs": 60835.0
+      "startMs": 60865.0
      },
      {
       "x": 0.75,
-      "startMs": 61861.0
+      "startMs": 61891.0
      },
      {
       "x": 0.0,
-      "startMs": 63034.0
+      "startMs": 63064.0
      },
      {
       "x": 0.75,
-      "startMs": 64478.0
+      "startMs": 64508.0
      },
      {
       "x": 0.0,
-      "startMs": 65719.0
+      "startMs": 65749.0
      },
      {
       "x": 0.75,
-      "startMs": 66712.0
+      "startMs": 66742.0
      },
      {
       "x": 0.25,
-      "startMs": 67748.0
+      "startMs": 67778.0
      }
     ],
-    "endMs": 69133.0
+    "endMs": 69163.0
    },
    {
     "type": "hold",
@@ -731,7 +731,7 @@
     "points": [
      {
       "x": 0.75,
-      "startMs": 72933.0,
+      "startMs": 72963.0,
       "durMs": 6000.0
      }
     ]
@@ -744,12 +744,12 @@
     "points": [
      {
       "x": 0.25,
-      "startMs": 82933.0,
+      "startMs": 82963.0,
       "durMs": 6000.0
      }
     ]
    }
   ],
-  "durationMs": 91433.0
+  "durationMs": 91478.0
  }
 }

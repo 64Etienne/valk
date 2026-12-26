@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInpu
 import { useRouter } from "expo-router";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getServer, parsePairing, setServer, type ServerSettings } from "../src/server/settings";
+import { getServer, parsePairing, safeServerUrl, setServer, type ServerSettings } from "../src/server/settings";
 import { C, ui } from "../src/ui/theme";
 
 /** Relie le téléphone au serveur : QR code de la page de suivi, ou saisie à la main. */
@@ -46,6 +46,7 @@ export default function Connexion() {
     setBusy(false);
   };
 
+  const manualUrl = safeServerUrl(url);
   return (
     <KeyboardAvoidingView style={ui.screen} behavior="padding">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[ui.content, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 32 }]}>
@@ -93,6 +94,9 @@ export default function Connexion() {
           keyboardType="url"
           accessibilityLabel="Adresse du serveur"
         />
+        {url.length > 8 && !manualUrl && (
+          <Text style={[ui.small, { color: C.warn }]}>L&apos;adresse doit commencer par https://</Text>
+        )}
         <TextInput
           style={ui.input}
           value={key}
@@ -105,9 +109,9 @@ export default function Connexion() {
           accessibilityLabel="Clé du serveur"
         />
         <Pressable
-          style={({ pressed }) => [ui.primary, (pressed || busy) && ui.pressed, !/^https?:\/\//.test(url) && ui.disabled]}
-          disabled={busy || !/^https?:\/\//.test(url)}
-          onPress={() => void connect({ url: url.trim().replace(/\/+$/, ""), key: key.trim() })}
+          style={({ pressed }) => [ui.primary, (pressed || busy) && ui.pressed, !manualUrl && ui.disabled]}
+          disabled={busy || !manualUrl}
+          onPress={() => manualUrl && void connect({ url: manualUrl, key: key.trim() })}
         >
           <Text style={ui.primaryText}>{busy ? "Vérification…" : "Se connecter"}</Text>
         </Pressable>

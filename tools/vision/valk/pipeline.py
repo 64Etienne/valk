@@ -147,16 +147,17 @@ def _cal_json(c: M.EyeCalibration | None):
 def feature_vector(rep: dict) -> dict:
     """Les grandeurs suivies d'une séance à l'autre (None si non mesurée)."""
     out: dict[str, float | None] = {}
+    # grandeurs propres au protocole v2 : les anciennes captures (0,25 Hz, course de 5°) ne sont pas
+    # comparables et ne remplissent donc aucune de ces cases
     by = {round(p["freqHz"], 2): p for p in rep.get("pursuit", [])}
-    fast = by.get(0.4) or (max(rep["pursuit"], key=lambda p: p["peakSpeed"]) if rep.get("pursuit") else None)
-    slow = by.get(0.2)
+    fast, slow = by.get(0.4), by.get(0.2)
     if fast:
         out["gainFast"] = fast["gain"]
         out["phaseFast"] = fast["phaseMs"]
         out["catchupRate"] = fast["catchupRate"]
         out["catchupAmp"] = fast["catchupAmp"]
         out["smoothFraction"] = fast["smoothFraction"]
-    if slow and slow is not fast:
+    if slow:
         out["gainSlow"] = slow["gain"]
     s = rep.get("saccades")
     if s and s["nOk"] >= 8:
@@ -173,7 +174,7 @@ def feature_vector(rep: dict) -> dict:
     return out
 
 
-def quality(rep: dict, sync: SyncResult | None, eyes: list | None, ex: Extraction | None) -> dict:
+def quality(rep: dict, sync: SyncResult | None, eyes: list | None, ex: Extraction | None, frames: dict | None = None) -> dict:
     """Verdict de qualité avec raisons lisibles par l'utilisateur et consigne de correction."""
     issues = []
 
@@ -197,6 +198,9 @@ def quality(rep: dict, sync: SyncResult | None, eyes: list | None, ex: Extractio
         if gl < MIN_GLINT_PCT:
             add("reflet", "bloquant", f"Reflet de l'écran visible dans l'œil sur {gl:.0f} % des images.",
                 "Mets-toi dos à la fenêtre ou aux lampes, luminosité de l'écran au maximum, sans lunettes.")
+    if frames and frames.get("n") and (frames["late"] / frames["n"] > 0.03 or frames["maxGapMs"] > 400):
+        add("affichage", "attention", "Le point s'est affiché par à-coups pendant le test.",
+            "Ferme les autres apps et désactive le mode économie d'énergie.")
     if not rep.get("ok"):
         add("calibration", "bloquant", "La calibration n'a pas pu être calculée.", "Suis bien chaque point du début du test.")
     else:
@@ -212,6 +216,9 @@ def quality(rep: dict, sync: SyncResult | None, eyes: list | None, ex: Extractio
             if not any(SCALE_RANGE[0] <= c["scaleVsPhysics"] <= SCALE_RANGE[1] for c in cap):
                 add("echelle", "attention", "Échelle de l'œil inhabituelle par rapport au modèle physique.",
                     "Vérifie qu'aucune lampe ne se reflète dans l'œil.")
+        elif any(c["source"] == "externe" for c in cs):
+            add("calibration_empruntee", "attention", "Calibration empruntée à une autre prise du même moment.",
+                "Le nouveau test calibre et mesure en une seule prise.")
         elif rep.get("signal") == "pccr":
             add("sans_calibration", "attention", "Pas de calibration dans cette capture : gains à ±10 %.",
                 "Refais le test complet (nouveau protocole).")
@@ -251,12 +258,12 @@ def analyze_extraction(ex: Extraction, stim: Stimulus, external: list | None = N
         sync=dict(status=sync.status, channel=sync.channel, uncertaintyMs=r(sync.uncertainty_ms, 1), score=r(sync.score, 3),
                   contrast=r(sync.contrast, 1), exposureFrac=sync.exposure_frac, bMs=r(sync.b_ms, 2),
                   freeSlope=r(sync.free_slope, 5), markers=sync.n_markers),
-        video=dict(width=ex.width, height=ex.height, fps=r(1000.0 / dt, 2), frames=len(ex.t), **{k: ex.meta[k] for k in ("frameIntervalMs", "facePct", "ptsSource") if k in ex.meta}),
+        video=dict(width=ex.width, height=ex.height, fps=r(1000.0 / dt, 2), frames=len(ex.t), **{k: ex.meta[k] for k in ("frameIntervalMs", "facePct", "ptsSource", "rotation") if k in ex.meta}),
         eyes=[e.quality for e in gz.eyes],
     )
     if sync.status != "verified" or not rr:
         rep = dict(ok=False, reason="synchronisation impossible" if rr else "iris non mesuré", calibration=[None, None])
-        return {**base, **rep, "quality": quality(rep, sync, gz.eyes, ex), "features": {}}
+        return {**base, **rep, "quality": quality(rep, sync, gz.eyes, ex, stim.extra.get("frames")), "features": {}}
     pccr_ok = max(e.quality["glintPct"] for e in gz.eyes) >= MIN_GLINT_PCT
     if pccr_ok:
         sig = np.stack([np.where(np.isfinite(e.pccr[:, 0]), e.pccr[:, 0], np.nan) for e in gz.eyes], axis=1)
@@ -269,7 +276,7 @@ def analyze_extraction(ex: Extraction, stim: Stimulus, external: list | None = N
         kind = "limbe"
     rep = analyze_signal(t_ms, sig, ex.aperture, ex.head[:, 0], stim, dist, sync.exposure_frac * dt, external, kind)
     series = rep.pop("_series", None)
-    q = quality(rep, sync, gz.eyes, ex)
+    q = quality(rep, sync, gz.eyes, ex, stim.extra.get("frames"))
     out = {**base, **rep, "quality": q, "features": feature_vector(rep) if rep.get("ok") and q["usable"] else {}}
     if series is not None:
         out["series"] = _downsample(series, sync, stim)

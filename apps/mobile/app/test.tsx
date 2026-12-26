@@ -260,7 +260,7 @@ export default function Test() {
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   placement: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" },
-  guide: { position: "absolute", left: "10%", top: "8%", bottom: "8%", width: "38%", borderRadius: 999, borderWidth: 3, borderColor: "rgba(255,255,255,0.7)", borderStyle: "dashed" },
+  guide: { position: "absolute", left: "13%", top: "7%", bottom: "7%", aspectRatio: 0.76, borderRadius: 999, borderWidth: 3, borderColor: "rgba(255,255,255,0.7)", borderStyle: "dashed" },
   panel: { width: 340, maxWidth: "50%", backgroundColor: "rgba(11,11,18,0.88)", borderRadius: 20, padding: 16, gap: 9 },
   rule: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
   num: { color: C.brandText, fontSize: 14, fontWeight: "800", width: 14, lineHeight: 19 },

@@ -17,9 +17,12 @@ from __future__ import annotations
 PROTOCOL_VERSION = 2
 
 # Marqueurs de synchronisation : flashs SOMBRES (l'écran est clair le reste du temps), en code
-# asymétrique 200 ms, pause 200 ms, 100 ms ; au début, au milieu et à la fin.
-MARK = ((0.0, 200.0), (400.0, 100.0))
-MARK_SPAN = 500.0
+# asymétrique, au début, au milieu et à la fin. Les bords tombent à 0, 190, 405 et 515 ms, soit à
+# 0, 23, 5 et 15 ms du début d'une image vidéo (33,3 ms) : comme sur un pied à coulisse, chaque bord
+# précise le décalage à un endroit différent. Avec des multiples de 33,3 ms (200/400/500), tous les
+# bords donneraient la même information.
+MARK = ((0.0, 190.0), (405.0, 110.0))
+MARK_SPAN = 515.0
 
 CALIB_X = (0.5, 0.0, 1.0, 0.25, 0.75)
 CALIB_MS = 1200.0

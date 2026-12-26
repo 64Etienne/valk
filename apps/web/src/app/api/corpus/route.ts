@@ -1,58 +1,51 @@
 import { getStore } from "@/lib/observability/db";
+import { toView } from "@/lib/analysis/view";
 import { checkDebugKey, unauthorized, NO_LEAK_HEADERS } from "@/lib/observability/auth";
 
 export const runtime = "nodejs";
 
-interface Row {
-  id: string;
-  createdAt: number;
-  state: string | null;
-  drinks: number | null;
-  hoursAwake: number | null;
-  bacBreathalyzer: number | null;
-  localHour: number | null;
-  syncStatus: string;
-  gain: number | null;
-  lagMs: number | null;
-  rmse: number | null;
-  saccadesPerSec: number | null;
-  rPeak: number | null;
-  calibrationR2: number | null;
+const FEATURES = [
+  "gainFast", "gainSlow", "phaseFast", "catchupRate", "catchupAmp", "smoothFraction", "saccLatency", "saccGain",
+  "holdDrift", "holdBeats", "fixationSd", "blinkMs", "perclos",
+] as const;
+
+/** Échappe une cellule CSV (guillemets, et formules : un « = » en tête est neutralisé). */
+function cell(v: unknown): string {
+  if (v == null) return "";
+  const s = String(v);
+  const safe = typeof v === "string" && /^[=+\-@]/.test(s) ? `'${s}` : s;
+  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-/** Corpus aplati (contexte + métriques) pour analyse. Gaté. `?format=csv` pour l'export. */
+/** Toutes les séances à plat (contexte + mesures), pour une analyse à part. `?format=csv` pour l'export. */
 export async function GET(request: Request) {
   if (!checkDebugKey(request)) return unauthorized();
-  const rows: Row[] = getStore()
-    .listCaptures()
-    .map((c) => {
-      const m = c.analysis?.metrics;
-      return {
-        id: c.id,
-        createdAt: c.createdAt,
-        state: c.context?.state ?? null,
-        drinks: c.context?.drinks ?? null,
-        hoursAwake: c.context?.hoursAwake ?? null,
-        bacBreathalyzer: c.context?.bacBreathalyzer ?? null,
-        localHour: c.context?.localHour ?? null,
-        syncStatus: c.timeMap?.status ?? "none",
-        gain: m?.gain ?? null,
-        lagMs: m?.lagMs ?? null,
-        rmse: m?.rmse ?? null,
-        saccadesPerSec: m?.saccadesPerSec ?? null,
-        rPeak: m?.rPeak ?? null,
-        calibrationR2: c.calibration?.r2 ?? null,
-      };
-    });
-
-  const format = new URL(request.url).searchParams.get("format");
-  if (format === "csv") {
-    const cols = Object.keys(rows[0] ?? { id: "" }) as (keyof Row)[];
-    const head = cols.join(",");
-    const body = rows.map((r) => cols.map((k) => (r[k] ?? "")).join(",")).join("\n");
-    return new Response(`${head}\n${body}\n`, {
-      headers: { ...NO_LEAK_HEADERS, "content-type": "text/csv; charset=utf-8" },
-    });
+  const all = getStore().listCaptures();
+  const rows = all.map((c) => {
+    const v = toView(c, all);
+    return {
+      id: c.id,
+      createdAt: new Date(c.createdAt).toISOString(),
+      state: c.context?.state ?? null,
+      drinks: c.context?.drinks ?? null,
+      hoursAwake: c.context?.hoursAwake ?? null,
+      bacBreathalyzer: c.context?.bacBreathalyzer ?? null,
+      localHour: c.context?.localHour ?? null,
+      quality: c.report?.quality.status ?? null,
+      protocol: c.report?.protocolVersion ?? null,
+      noiseDeg: c.report?.noiseDeg ?? null,
+      distanceMm: c.report?.distanceMm ?? null,
+      syncUncertaintyMs: c.report?.sync.uncertaintyMs ?? null,
+      ...Object.fromEntries(FEATURES.map((k) => [k, c.report?.features[k] ?? null])),
+      score: v.deviation?.score ?? null,
+      p: v.deviation?.p ?? null,
+      level: v.deviation?.level ?? null,
+    } as Record<string, unknown>;
+  });
+  if (new URL(request.url).searchParams.get("format") === "csv") {
+    const cols = Object.keys(rows[0] ?? { id: "" });
+    const body = [cols.join(","), ...rows.map((r) => cols.map((k) => cell(r[k])).join(","))].join("\n");
+    return new Response(`${body}\n`, { headers: { ...NO_LEAK_HEADERS, "content-type": "text/csv; charset=utf-8" } });
   }
   return Response.json({ rows }, { headers: NO_LEAK_HEADERS });
 }

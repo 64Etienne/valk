@@ -92,7 +92,7 @@ export default function Home() {
         >
           <Text style={ui.primaryText}>Lancer le test</Text>
         </Pressable>
-        <Text style={ui.small}>1 min 40, téléphone à l&apos;horizontale.</Text>
+        <Text style={ui.small}>Environ 1 min 40, téléphone à l&apos;horizontale.</Text>
       </View>
 
       <View style={ui.card}>
@@ -104,7 +104,7 @@ export default function Home() {
         </View>
         <View style={styles.dots}>
           {Array.from({ length: Math.max(8, baseline.n) }, (_, i) => (
-            <View key={i} style={[styles.dot, i < baseline.n && { backgroundColor: C.ok }, i === baseline.needed - 1 && styles.dotKey]} />
+            <View key={i} style={[styles.dot, i < baseline.n && { backgroundColor: C.ok }, i >= baseline.needed && styles.extra]} />
           ))}
         </View>
         <Text style={ui.small}>
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   dots: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
   dot: { width: 26, height: 8, borderRadius: 4, backgroundColor: C.line },
-  dotKey: { borderRightWidth: 2, borderRightColor: C.text },
+  extra: { width: 14 },
   item: { flexDirection: "row", alignItems: "center", gap: 12 },
   bullet: { width: 10, height: 10, borderRadius: 5 },
 });

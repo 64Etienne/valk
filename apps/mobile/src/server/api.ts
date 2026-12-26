@@ -39,6 +39,8 @@ export interface CaptureView {
   quality: { status: "bonne" | "moyenne" | "inexploitable"; usable: boolean; issues: QualityIssue[] } | null;
   deviation: Deviation | null;
   baseline: { n: number; needed: number };
+  reference: boolean;
+  notes: string[];
 }
 
 const headers = (s: ServerSettings): Record<string, string> => ({

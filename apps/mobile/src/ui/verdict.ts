@@ -16,6 +16,9 @@ export function verdict(c: CaptureView): Verdict {
   if (c.quality && !c.quality.usable) {
     return { title: "Séance à refaire", detail: c.quality.issues[0]?.message ?? "Mesure inexploitable.", color: C.warn };
   }
+  if (c.context?.state === "sober" && !c.reference) {
+    return { title: "Ancienne prise, hors référence", detail: "Mesurée avec l'ancien protocole, non comparable au nouveau.", color: C.brandText };
+  }
   if (c.context?.state === "sober") {
     return { title: "Ajoutée à ta référence", detail: "Cette séance sobre sert à définir ton état normal.", color: C.ok };
   }

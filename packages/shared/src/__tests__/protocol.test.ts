@@ -65,7 +65,7 @@ describe("protocole v2", () => {
     const off = plan.dark.map(([, b]) => b + 8);
     const real = applyActualTimes(tl, plan, on, off, segOn);
     expect(real.markers[0].scheduledMs).toBe(5);
-    expect(real.markers[0].durationMs).toBeCloseTo(203, 6);
+    expect(real.markers[0].durationMs).toBeCloseTo(193, 6);
     const before = tl.phases.find((p) => p.type === "saccade");
     const after = real.phases.find((p) => p.type === "saccade");
     if (before?.type !== "saccade" || after?.type !== "saccade") throw new Error("phase absente");

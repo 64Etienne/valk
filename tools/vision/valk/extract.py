@@ -169,7 +169,53 @@ def _measure_frame(mp, lmk, i: int, fr: np.ndarray):
     return row, crops
 
 
-def _detect_all(clip: str, model_path: str, max_frames: int | None, workers: int, progress):
+def rotate_frame(fr: np.ndarray, rotation: int) -> np.ndarray:
+    codes = {90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180, 270: cv2.ROTATE_90_COUNTERCLOCKWISE}
+    return cv2.rotate(fr, codes[rotation]) if rotation in codes else fr
+
+
+def find_rotation(clip: str, model_path: str, samples: int = 6) -> int:
+    """Rotation (0, 90, 180 ou 270°) à appliquer pour que le visage soit droit.
+
+    iOS oriente la vidéo d'après l'interface ; si le téléphone a été basculé au mauvais moment, le
+    visage arrive couché. On essaie quelques images dans chaque sens avant de conclure « pas de visage ».
+    """
+    mp, lmk = _make_landmarker(model_path)
+    cap = cv2.VideoCapture(clip)
+    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    frames = []
+    for i in range(min(n, 30 * samples)):
+        ok = cap.grab()
+        if not ok:
+            break
+        if i % 30 == 15:
+            ok, fr = cap.retrieve()
+            if ok:
+                k = 640 / max(fr.shape[:2])
+                frames.append(cv2.resize(fr, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else fr)
+    cap.release()
+    best = (0, 0)
+    try:
+        for rot in (0, 90, 270, 180):
+            hits = 0
+            for fr in frames:
+                rgb = cv2.cvtColor(rotate_frame(fr, rot), cv2.COLOR_BGR2RGB)
+                res = lmk.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb)))
+                if res.face_landmarks:
+                    p = res.face_landmarks[0]
+                    h, w = rgb.shape[:2]
+                    dx, dy = (p[263].x - p[33].x) * w, (p[263].y - p[33].y) * h
+                    hits += dx > 0 and abs(dy) < dx  # yeux à l'horizontale, dans le bon ordre
+            if hits > best[0]:
+                best = (hits, rot)
+            if rot == 0 and hits >= max(1, len(frames) // 2):
+                break
+    finally:
+        lmk.close()
+    return best[1]
+
+
+def _detect_all(clip: str, model_path: str, max_frames: int | None, workers: int, progress, rotation: int):
     """Décode le clip et mesure chaque image, `workers` images à la fois (MediaPipe libère le GIL)."""
     cap = cv2.VideoCapture(clip)
     if not cap.isOpened():
@@ -200,6 +246,7 @@ def _detect_all(clip: str, model_path: str, max_frames: int | None, workers: int
                 if not ok:
                     break
                 t_cv.append(cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0)
+                fr = rotate_frame(fr, rotation)
                 H, W = fr.shape[:2]
                 pending.append(pool.submit(job, i, fr))
                 i += 1
@@ -224,7 +271,8 @@ def extract(clip: str, model_path: str, max_frames: int | None = None, workers: 
     """Extrait les mesures brutes d'un clip. Deux passes de limbe : rayon libre puis rayon imposé.
 
     `progress` : fonction appelée avec l'avancement (0 à 1)."""
-    rows, crops, t_cv, W, H, fps = _detect_all(clip, model_path, max_frames, workers, progress)
+    rotation = find_rotation(clip, model_path)
+    rows, crops, t_cv, W, H, fps = _detect_all(clip, model_path, max_frames, workers, progress, rotation)
     n = len(rows)
     if n == 0:
         raise RuntimeError("aucune image décodée")
@@ -307,6 +355,7 @@ def extract(clip: str, model_path: str, max_frames: int | None = None, workers: 
         extractVersion=EXTRACT_VERSION,
         mediapipe=mpv,
         frames=n,
+        rotation=rotation,
         facePct=round(100.0 * float(ex.ok.mean()), 2),
         ptsSource="ffprobe" if len(pts) == n else "opencv",
         frameIntervalMs=dict(

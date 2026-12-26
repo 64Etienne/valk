@@ -1,9 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import type { LogBatch, LogEntry, DeviceContext, Sidecar, CaptureContext } from "@valk/shared";
-import type { TimeMap } from "./flash-detect";
-import type { GazeSignal } from "../analysis/gaze";
-import type { CalibrationResult } from "../analysis/calibration";
+import type { LogBatch, LogEntry, DeviceContext, AnySidecar, CaptureContext } from "@valk/shared";
+import { NO_JOB, type AnalysisReport, type JobState, type Series } from "../analysis/report";
 
 // Typage minimal maison de node:sqlite (évite de dépendre de @types/node récents).
 interface SqliteStatement {
@@ -39,41 +37,31 @@ export interface StoredLog extends LogEntry {
   id: number;
 }
 
-export interface CaptureRecord {
-  id: string;
-  sessionId: string;
-  createdAt: number;
-  clipPath: string;
-  size: number | null;
-  sidecar: Sidecar;
-  timeMap: TimeMap | null;
-  status: string;
-  analysis: GazeSignal | null;
-  calibration: CalibrationResult | null;
-  context: CaptureContext | null;
-}
-
 export interface CaptureSummary {
   id: string;
   sessionId: string;
   createdAt: number;
   size: number | null;
-  timeMap: TimeMap | null;
-  status: string;
-  analysis: GazeSignal | null;
-  calibration: CalibrationResult | null;
   context: CaptureContext | null;
+  report: AnalysisReport | null;
+  job: JobState;
+}
+
+export interface CaptureRecord extends CaptureSummary {
+  clipPath: string;
+  sidecar: AnySidecar;
 }
 
 export interface ObservabilityStore {
   insertLogs(batch: LogBatch): void;
   listSessions(): SessionSummary[];
   getSessionLogs(sid: string): StoredLog[];
-  insertCapture(rec: CaptureRecord): void;
+  insertCapture(rec: Omit<CaptureRecord, "report" | "job">): void;
   listCaptures(): CaptureSummary[];
   getCapture(id: string): CaptureRecord | null;
-  setCaptureAnalysis(id: string, analysis: GazeSignal): void;
-  setCaptureCalibration(id: string, calibration: CalibrationResult): void;
+  setReport(id: string, report: AnalysisReport, series: Series | null): void;
+  getSeries(id: string): Series | null;
+  setJob(id: string, job: JobState): void;
   setCaptureContext(id: string, context: CaptureContext): void;
 }
 
@@ -108,21 +96,11 @@ function migrate(db: SqliteDb): void {
     );
     CREATE INDEX IF NOT EXISTS idx_captures_created ON captures(created_at DESC);
   `);
-  // colonne ajoutée après coup (B1) : ALTER échoue si déjà présente → on ignore.
-  try {
-    db.exec(`ALTER TABLE captures ADD COLUMN analysis TEXT`);
-  } catch {
-    /* colonne déjà présente */
-  }
-  try {
-    db.exec(`ALTER TABLE captures ADD COLUMN calibration TEXT`);
-  } catch {
-    /* colonne déjà présente */
-  }
-  try {
-    db.exec(`ALTER TABLE captures ADD COLUMN context TEXT`);
-  } catch {
-    /* colonne déjà présente */
+  // Colonnes ajoutées après coup. `analysis` et `calibration` (ancienne analyse) ne sont plus lues :
+  // les captures d'avant se réanalysent depuis leur vidéo.
+  const have = new Set(db.prepare(`PRAGMA table_info(captures)`).all().map((r) => r.name as string));
+  for (const col of ["analysis", "calibration", "context", "report", "series", "job"]) {
+    if (!have.has(col)) db.exec(`ALTER TABLE captures ADD COLUMN ${col} TEXT`);
   }
 }
 
@@ -160,16 +138,30 @@ export function createSqliteStore(path: string): ObservabilityStore {
     `SELECT * FROM logs WHERE session_id = ? ORDER BY id ASC`,
   );
   const insCapture = db.prepare(`
-    INSERT INTO captures (id, session_id, created_at, clip_path, size, sidecar, time_map, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO captures (id, session_id, created_at, clip_path, size, sidecar, context, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'v3')
   `);
   const selCaptures = db.prepare(
-    `SELECT id, session_id, created_at, size, time_map, status, analysis, calibration, context FROM captures ORDER BY created_at DESC`,
+    `SELECT id, session_id, created_at, size, context, report, job FROM captures ORDER BY created_at DESC`,
   );
-  const selCapture = db.prepare(`SELECT * FROM captures WHERE id = ?`);
-  const updAnalysis = db.prepare(`UPDATE captures SET analysis = ? WHERE id = ?`);
-  const updCalib = db.prepare(`UPDATE captures SET calibration = ? WHERE id = ?`);
+  const selCapture = db.prepare(
+    `SELECT id, session_id, created_at, size, context, report, job, clip_path, sidecar FROM captures WHERE id = ?`,
+  );
+  const selSeries = db.prepare(`SELECT series FROM captures WHERE id = ?`);
+  const updReport = db.prepare(`UPDATE captures SET report = ?, series = ? WHERE id = ?`);
+  const updJob = db.prepare(`UPDATE captures SET job = ? WHERE id = ?`);
   const updContext = db.prepare(`UPDATE captures SET context = ? WHERE id = ?`);
+
+  const parse = <T,>(v: unknown): T | null => (v != null ? (JSON.parse(v as string) as T) : null);
+  const summary = (r: Record<string, unknown>): CaptureSummary => ({
+    id: r.id as string,
+    sessionId: r.session_id as string,
+    createdAt: r.created_at as number,
+    size: (r.size as number | null) ?? null,
+    context: parse<CaptureContext>(r.context),
+    report: parse<AnalysisReport>(r.report),
+    job: parse<JobState>(r.job) ?? NO_JOB,
+  });
 
   return {
     insertLogs(batch) {
@@ -217,45 +209,25 @@ export function createSqliteStore(path: string): ObservabilityStore {
         rec.clipPath,
         rec.size,
         JSON.stringify(rec.sidecar),
-        rec.timeMap ? JSON.stringify(rec.timeMap) : null,
-        rec.status,
+        rec.context ? JSON.stringify(rec.context) : null,
       );
     },
     listCaptures() {
-      return (selCaptures.all() as Record<string, unknown>[]).map((r) => ({
-        id: r.id as string,
-        sessionId: r.session_id as string,
-        createdAt: r.created_at as number,
-        size: (r.size as number | null) ?? null,
-        timeMap: r.time_map != null ? (JSON.parse(r.time_map as string) as TimeMap) : null,
-        status: r.status as string,
-        analysis: r.analysis != null ? (JSON.parse(r.analysis as string) as GazeSignal) : null,
-        calibration: r.calibration != null ? (JSON.parse(r.calibration as string) as CalibrationResult) : null,
-        context: r.context != null ? (JSON.parse(r.context as string) as CaptureContext) : null,
-      }));
+      return selCaptures.all().map(summary);
     },
     getCapture(id) {
-      const r = selCapture.get(id) as Record<string, unknown> | undefined;
+      const r = selCapture.get(id);
       if (!r) return null;
-      return {
-        id: r.id as string,
-        sessionId: r.session_id as string,
-        createdAt: r.created_at as number,
-        clipPath: r.clip_path as string,
-        size: (r.size as number | null) ?? null,
-        sidecar: JSON.parse(r.sidecar as string) as Sidecar,
-        timeMap: r.time_map != null ? (JSON.parse(r.time_map as string) as TimeMap) : null,
-        status: r.status as string,
-        analysis: r.analysis != null ? (JSON.parse(r.analysis as string) as GazeSignal) : null,
-        calibration: r.calibration != null ? (JSON.parse(r.calibration as string) as CalibrationResult) : null,
-        context: r.context != null ? (JSON.parse(r.context as string) as CaptureContext) : null,
-      };
+      return { ...summary(r), clipPath: r.clip_path as string, sidecar: JSON.parse(r.sidecar as string) as AnySidecar };
     },
-    setCaptureAnalysis(id, analysis) {
-      updAnalysis.run(JSON.stringify(analysis), id);
+    setReport(id, report, series) {
+      updReport.run(JSON.stringify(report), series ? JSON.stringify(series) : null, id);
     },
-    setCaptureCalibration(id, calibration) {
-      updCalib.run(JSON.stringify(calibration), id);
+    getSeries(id) {
+      return parse<Series>(selSeries.get(id)?.series);
+    },
+    setJob(id, job) {
+      updJob.run(JSON.stringify(job), id);
     },
     setCaptureContext(id, context) {
       updContext.run(JSON.stringify(context), id);

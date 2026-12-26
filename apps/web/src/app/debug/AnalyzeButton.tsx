@@ -2,24 +2,32 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function AnalyzeButton({ id, keyParam }: { id: string; keyParam: string }) {
+export function AnalyzeButton({ id, keyParam, busy }: { id: string; keyParam: string; busy: boolean }) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   return (
-    <button
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        try {
-          await fetch(`/api/captures/${encodeURIComponent(id)}/analyze?key=${keyParam}`, { method: "POST" });
-          router.refresh();
-        } finally {
-          setBusy(false);
-        }
-      }}
-      className="rounded-lg bg-violet-500/20 px-3 py-1 text-xs font-semibold text-violet-200 ring-1 ring-violet-500/30 hover:bg-violet-500/30 disabled:opacity-50"
-    >
-      {busy ? "Analyse…" : "Analyser"}
-    </button>
+    <>
+      <button
+        disabled={sending || busy}
+        onClick={async () => {
+          setSending(true);
+          setError(null);
+          try {
+            const r = await fetch(`/api/captures/${encodeURIComponent(id)}/analyze?key=${keyParam}`, { method: "POST" });
+            if (!r.ok) throw new Error(`le serveur répond ${r.status}`);
+            router.refresh();
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "échec");
+          } finally {
+            setSending(false);
+          }
+        }}
+        className="rounded-lg bg-white/5 px-3 py-2 text-sm font-semibold text-zinc-200 ring-1 ring-white/10 hover:bg-white/10 disabled:opacity-50"
+      >
+        {busy ? "Analyse en cours…" : "Refaire l'analyse"}
+      </button>
+      {error && <span className="text-sm text-red-300">{error}</span>}
+    </>
   );
 }
