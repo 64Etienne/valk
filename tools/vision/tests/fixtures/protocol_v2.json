@@ -1,0 +1,755 @@
+{
+ "1": {
+  "protocolVersion": 2,
+  "seed": 1,
+  "markers": [
+   {
+    "kind": "dark",
+    "scheduledMs": 0.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 400.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 39300.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 39700.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 93267.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 93667.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   }
+  ],
+  "phases": [
+   {
+    "type": "fixation",
+    "label": "calibration",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 1200.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 2400.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 3600.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 4800.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 6000.0,
+      "durMs": 1200.0
+     }
+    ]
+   },
+   {
+    "type": "fixation",
+    "label": "attente",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 7200.0,
+      "durMs": 900.0
+     }
+    ]
+   },
+   {
+    "type": "pursuit",
+    "label": "lente",
+    "waveform": "sine",
+    "freqHz": 0.2,
+    "center": 0.5,
+    "amplitude": 0.5,
+    "startMs": 8100.0,
+    "durationMs": 15000.0
+   },
+   {
+    "type": "fixation",
+    "label": "attente",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 23100.0,
+      "durMs": 900.0
+     }
+    ]
+   },
+   {
+    "type": "pursuit",
+    "label": "rapide",
+    "waveform": "sine",
+    "freqHz": 0.4,
+    "center": 0.5,
+    "amplitude": 0.5,
+    "startMs": 24000.0,
+    "durationMs": 15000.0
+   },
+   {
+    "type": "saccade",
+    "label": "sauts",
+    "steps": [
+     {
+      "x": 0.5,
+      "startMs": 40500.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 41500.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 42451.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 43886.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 44900.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 46039.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 47385.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 48621.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 50007.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 51214.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 52711.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 54191.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 55347.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 56639.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 58116.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 59531.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 60607.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 61756.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 62965.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 64339.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 65566.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 66522.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 67681.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 69088.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 70452.0
+     }
+    ],
+    "endMs": 71467.0
+   },
+   {
+    "type": "hold",
+    "label": "tête à gauche",
+    "headTurn": "left",
+    "turnMs": 3500.0,
+    "points": [
+     {
+      "x": 0.75,
+      "startMs": 75267.0,
+      "durMs": 6000.0
+     }
+    ]
+   },
+   {
+    "type": "hold",
+    "label": "tête à droite",
+    "headTurn": "right",
+    "turnMs": 3500.0,
+    "points": [
+     {
+      "x": 0.25,
+      "startMs": 85267.0,
+      "durMs": 6000.0
+     }
+    ]
+   }
+  ],
+  "durationMs": 93767.0
+ },
+ "12345": {
+  "protocolVersion": 2,
+  "seed": 12345,
+  "markers": [
+   {
+    "kind": "dark",
+    "scheduledMs": 0.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 400.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 39300.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 39700.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 92402.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 92802.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   }
+  ],
+  "phases": [
+   {
+    "type": "fixation",
+    "label": "calibration",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 1200.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 2400.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 3600.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 4800.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 6000.0,
+      "durMs": 1200.0
+     }
+    ]
+   },
+   {
+    "type": "fixation",
+    "label": "attente",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 7200.0,
+      "durMs": 900.0
+     }
+    ]
+   },
+   {
+    "type": "pursuit",
+    "label": "lente",
+    "waveform": "sine",
+    "freqHz": 0.2,
+    "center": 0.5,
+    "amplitude": 0.5,
+    "startMs": 8100.0,
+    "durationMs": 15000.0
+   },
+   {
+    "type": "fixation",
+    "label": "attente",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 23100.0,
+      "durMs": 900.0
+     }
+    ]
+   },
+   {
+    "type": "pursuit",
+    "label": "rapide",
+    "waveform": "sine",
+    "freqHz": 0.4,
+    "center": 0.5,
+    "amplitude": 0.5,
+    "startMs": 24000.0,
+    "durationMs": 15000.0
+   },
+   {
+    "type": "saccade",
+    "label": "sauts",
+    "steps": [
+     {
+      "x": 0.5,
+      "startMs": 40500.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 41500.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 42835.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 44300.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 45632.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 46780.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 48077.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 48985.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 49945.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 50900.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 51991.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 53381.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 54639.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 55701.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 56677.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 58089.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 59441.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 60813.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 61925.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 63359.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 64288.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 65705.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 66751.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 68029.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 69403.0
+     }
+    ],
+    "endMs": 70602.0
+   },
+   {
+    "type": "hold",
+    "label": "tête à gauche",
+    "headTurn": "left",
+    "turnMs": 3500.0,
+    "points": [
+     {
+      "x": 0.75,
+      "startMs": 74402.0,
+      "durMs": 6000.0
+     }
+    ]
+   },
+   {
+    "type": "hold",
+    "label": "tête à droite",
+    "headTurn": "right",
+    "turnMs": 3500.0,
+    "points": [
+     {
+      "x": 0.25,
+      "startMs": 84402.0,
+      "durMs": 6000.0
+     }
+    ]
+   }
+  ],
+  "durationMs": 92902.0
+ },
+ "2147483646": {
+  "protocolVersion": 2,
+  "seed": 2147483646,
+  "markers": [
+   {
+    "kind": "dark",
+    "scheduledMs": 0.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 400.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 39300.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 39700.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 90933.0,
+    "durationMs": 200.0,
+    "polarity": -1
+   },
+   {
+    "kind": "dark",
+    "scheduledMs": 91333.0,
+    "durationMs": 100.0,
+    "polarity": -1
+   }
+  ],
+  "phases": [
+   {
+    "type": "fixation",
+    "label": "calibration",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 1200.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 2400.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 3600.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 4800.0,
+      "durMs": 1200.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 6000.0,
+      "durMs": 1200.0
+     }
+    ]
+   },
+   {
+    "type": "fixation",
+    "label": "attente",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 7200.0,
+      "durMs": 900.0
+     }
+    ]
+   },
+   {
+    "type": "pursuit",
+    "label": "lente",
+    "waveform": "sine",
+    "freqHz": 0.2,
+    "center": 0.5,
+    "amplitude": 0.5,
+    "startMs": 8100.0,
+    "durationMs": 15000.0
+   },
+   {
+    "type": "fixation",
+    "label": "attente",
+    "points": [
+     {
+      "x": 0.5,
+      "startMs": 23100.0,
+      "durMs": 900.0
+     }
+    ]
+   },
+   {
+    "type": "pursuit",
+    "label": "rapide",
+    "waveform": "sine",
+    "freqHz": 0.4,
+    "center": 0.5,
+    "amplitude": 0.5,
+    "startMs": 24000.0,
+    "durationMs": 15000.0
+   },
+   {
+    "type": "saccade",
+    "label": "sauts",
+    "steps": [
+     {
+      "x": 0.5,
+      "startMs": 40500.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 41500.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 42949.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 43914.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 45300.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 46561.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 47615.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 48779.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 49793.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 50986.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 51889.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 52809.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 54053.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 55161.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 56084.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 57069.0
+     },
+     {
+      "x": 0.5,
+      "startMs": 58393.0
+     },
+     {
+      "x": 1.0,
+      "startMs": 59644.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 60835.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 61861.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 63034.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 64478.0
+     },
+     {
+      "x": 0.0,
+      "startMs": 65719.0
+     },
+     {
+      "x": 0.75,
+      "startMs": 66712.0
+     },
+     {
+      "x": 0.25,
+      "startMs": 67748.0
+     }
+    ],
+    "endMs": 69133.0
+   },
+   {
+    "type": "hold",
+    "label": "tête à gauche",
+    "headTurn": "left",
+    "turnMs": 3500.0,
+    "points": [
+     {
+      "x": 0.75,
+      "startMs": 72933.0,
+      "durMs": 6000.0
+     }
+    ]
+   },
+   {
+    "type": "hold",
+    "label": "tête à droite",
+    "headTurn": "right",
+    "turnMs": 3500.0,
+    "points": [
+     {
+      "x": 0.25,
+      "startMs": 82933.0,
+      "durMs": 6000.0
+     }
+    ]
+   }
+  ],
+  "durationMs": 91433.0
+ }
+}

@@ -19,7 +19,30 @@ export {
   sidecarSchema,
   pursuitX,
   SIDECAR_SCHEMA_VERSION,
+  sidecarV2Schema,
+  anySidecarSchema,
+  SIDECAR_V2,
 } from './sidecar';
-export type { SyncMarker, PursuitModel, FixationModel, StimulusModel, Sidecar } from './sidecar';
+export type {
+  SyncMarker,
+  PursuitModel,
+  FixationModel,
+  StimulusModel,
+  Sidecar,
+  SidecarV2,
+  AnySidecar,
+} from './sidecar';
+export {
+  PROTOCOL_VERSION,
+  buildTimeline,
+  displayPlan,
+  stimulusAt,
+  applyActualTimes,
+  steps,
+  lcg,
+} from './protocol';
+export type { Timeline, DisplayPlan, DisplaySegment, ProtocolPhase, Marker } from './protocol';
+export { screenGeometry } from './device';
+export type { ScreenGeometry } from './device';
 export { captureContextSchema } from './context';
 export type { CaptureContext } from './context';

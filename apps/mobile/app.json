@@ -4,13 +4,13 @@
     "slug": "valk",
     "owner": "scarfesse",
     "scheme": "valk",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "runtimeVersion": {
       "policy": "sdkVersion"
     },
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
@@ -28,7 +28,21 @@
     },
     "plugins": [
       "expo-router",
-      "expo-video"
+      "expo-video",
+      "expo-secure-store",
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "PORTRAIT_UP"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Valk filme tes yeux pendant le test, sans le son.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "extra": {
       "apiBaseUrl": "",
