@@ -1,5 +1,9 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { CaptureContext } from "@valk/shared";
 import { createSqliteStore } from "../db";
 
 describe("sqlite observability store", () => {
@@ -52,33 +56,41 @@ describe("sqlite observability store", () => {
     expect(store.getSessionLogs("a")).toHaveLength(1);
   });
 
-  it("setCaptureAnalysis met à jour et relit l'analyse", () => {
-    const store = createSqliteStore(":memory:");
-    store.insertCapture({
-      id: "c1",
-      sessionId: "s1",
-      createdAt: 1,
-      clipPath: "/x/clip.mov",
-      size: 10,
-      sidecar: {} as never,
-      timeMap: null,
-      status: "verified",
-      analysis: null,
-      calibration: null,
-    });
-    store.setCaptureAnalysis("c1", { points: [], r: 0.7, facePct: 100, signFlipped: true, status: "ok" });
-    expect(store.getCapture("c1")?.analysis?.r).toBeCloseTo(0.7);
-    expect(store.listCaptures()[0].analysis?.status).toBe("ok");
+  const cap = (id: string, context: CaptureContext | null = null) => ({
+    id, sessionId: "s", createdAt: 1, clipPath: "/x/clip.mov", size: 10, sidecar: {} as never, context,
   });
 
-  it("setCaptureCalibration met à jour et relit", () => {
+  it("enregistre l'étiquette DÈS l'insertion (elle était perdue avant)", () => {
     const store = createSqliteStore(":memory:");
-    store.insertCapture({
-      id: "c2", sessionId: "s", createdAt: 1, clipPath: "/x.mov", size: 1,
-      sidecar: {} as never, timeMap: null, status: "verified", analysis: null, calibration: null,
-    });
-    store.setCaptureCalibration("c2", { kind: "calibration", m: -70, c: 35, r2: 0.95, points: [], status: "ok" });
-    expect(store.getCapture("c2")?.calibration?.r2).toBeCloseTo(0.95);
-    expect(store.listCaptures()[0].calibration?.status).toBe("ok");
+    store.insertCapture(cap("c0", { state: "sober", localHour: 9 }));
+    expect(store.getCapture("c0")?.context).toEqual({ state: "sober", localHour: 9 });
+    expect(store.listCaptures()[0].context?.state).toBe("sober");
+  });
+
+  it("setReport, setJob et setCaptureContext mettent à jour et se relisent", () => {
+    const store = createSqliteStore(":memory:");
+    store.insertCapture(cap("c1"));
+    expect(store.getCapture("c1")?.job.status).toBe("none");
+    store.setJob("c1", { status: "running", progress: 0.4, error: null, updatedAt: 5 });
+    expect(store.listCaptures()[0].job.progress).toBeCloseTo(0.4);
+    store.setReport("c1", { features: { gainFast: 0.8 } } as never, { t: [0], gaze: [1], target: [null], phases: [] });
+    expect(store.getCapture("c1")?.report?.features.gainFast).toBe(0.8);
+    expect(store.getSeries("c1")?.gaze).toEqual([1]);
+    store.setCaptureContext("c1", { state: "test", drinks: 2, localHour: 23 });
+    expect(store.listCaptures()[0].context?.drinks).toBe(2);
+  });
+
+  it("ouvre une ancienne base (colonnes manquantes) sans perdre les captures", () => {
+    const dir = mkdtempSync(join(tmpdir(), "valk-db-"));
+    const path = join(dir, "old.sqlite");
+    const { DatabaseSync } = (process as unknown as { getBuiltinModule(id: string): { DatabaseSync: new (p: string) => { exec(s: string): void; close(): void } } }).getBuiltinModule("node:sqlite");
+    const old = new DatabaseSync(path);
+    old.exec(`CREATE TABLE captures (id TEXT PRIMARY KEY, session_id TEXT NOT NULL, created_at INTEGER NOT NULL,
+      clip_path TEXT NOT NULL, size INTEGER, sidecar TEXT NOT NULL, time_map TEXT, status TEXT NOT NULL, analysis TEXT);
+      INSERT INTO captures VALUES ('old','s',1,'/x','2','{}',NULL,'verified','{"r":1}')`);
+    old.close();
+    const store = createSqliteStore(path);
+    expect(store.listCaptures()[0]).toMatchObject({ id: "old", report: null, job: { status: "none" } });
+    rmSync(dir, { recursive: true, force: true });
   });
 });

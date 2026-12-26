@@ -1,8 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { sidecarSchema } from "@valk/shared";
-import { getStore, type CaptureRecord } from "@/lib/observability/db";
-import { computeTimeMap } from "@/lib/observability/flash-detect";
+import { anySidecarSchema, captureContextSchema } from "@valk/shared";
+import { getStore } from "@/lib/observability/db";
+import { enqueue } from "@/lib/analysis/queue";
+import { toView } from "@/lib/analysis/view";
+import { MIN_BASELINE } from "@/lib/analysis/deviation";
 import { checkDebugKey, unauthorized, NO_LEAK_HEADERS } from "@/lib/observability/auth";
 
 export const runtime = "nodejs";
@@ -19,8 +21,8 @@ function newCaptureId(sessionId: string): string {
 }
 
 /**
- * Ingestion d'une capture : multipart { clip (.mov), sidecar (JSON), sessionId }.
- * Stocke le clip + sidecar sur disque, détecte les flashs → time-map, persiste en SQLite.
+ * Ingestion d'une capture : multipart { clip (.mov), sidecar (JSON), sessionId, context }.
+ * Stocke le clip et sa fiche, puis met l'analyse en file : la réponse n'attend pas l'analyse.
  */
 export async function POST(request: Request) {
   if (!checkDebugKey(request)) return unauthorized();
@@ -41,10 +43,26 @@ export async function POST(request: Request) {
   }
   let sidecar;
   try {
-    sidecar = sidecarSchema.parse(JSON.parse(sidecarStr));
+    sidecar = anySidecarSchema.parse(JSON.parse(sidecarStr));
   } catch {
     return Response.json({ ok: false, error: "sidecar invalide" }, { status: 400 });
   }
+  // Contexte étiqueté (optionnel) — best-effort, jamais bloquant.
+  let context = null;
+  const contextStr = form.get("context");
+  if (typeof contextStr === "string") {
+    try {
+      const parsed = captureContextSchema.safeParse(JSON.parse(contextStr));
+      if (parsed.success) context = parsed.data;
+    } catch {
+      /* JSON invalide → contexte ignoré */
+    }
+  }
+
+  // Réponse perdue en route (gros envoi, réseau mobile) : l'app renvoie la même séance. On rend la
+  // première, sinon elle compterait deux fois dans la référence.
+  const same = getStore().findCapture(sessionId, clip.size);
+  if (same) return Response.json({ ok: true, captureId: same, duplicate: true });
 
   const id = newCaptureId(sessionId.slice(0, 48));
   const dir = join(mediaRoot(), id);
@@ -54,30 +72,16 @@ export async function POST(request: Request) {
   writeFileSync(clipPath, buf);
   writeFileSync(join(dir, "sidecar.json"), sidecarStr);
 
-  let timeMap = null;
-  try {
-    timeMap = await computeTimeMap(clipPath, sidecar);
-  } catch (e) {
-    console.error("VALK computeTimeMap failed:", e);
-  }
-
-  const rec: CaptureRecord = {
-    id,
-    sessionId,
-    createdAt: Date.now(),
-    clipPath,
-    size: buf.length,
-    sidecar,
-    timeMap,
-    status: timeMap?.status ?? "sync_unverified",
-    analysis: null,
-    calibration: null,
-  };
-  getStore().insertCapture(rec);
-  return Response.json({ ok: true, captureId: id, timeMap });
+  getStore().insertCapture({ id, sessionId, createdAt: Date.now(), clipPath, size: buf.length, sidecar, context });
+  enqueue(id);
+  return Response.json({ ok: true, captureId: id });
 }
 
+/** Liste des séances, prête à afficher (verdict et référence compris). */
 export async function GET(request: Request) {
   if (!checkDebugKey(request)) return unauthorized();
-  return Response.json({ captures: getStore().listCaptures() }, { headers: NO_LEAK_HEADERS });
+  const all = getStore().listCaptures();
+  const captures = all.slice(0, 100).map((c) => toView(c, all));
+  const baseline = captures[0]?.baseline ?? { n: 0, needed: MIN_BASELINE };
+  return Response.json({ captures, baseline }, { headers: NO_LEAK_HEADERS });
 }

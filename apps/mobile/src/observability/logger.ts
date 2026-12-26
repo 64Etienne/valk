@@ -13,6 +13,7 @@ import {
   type SentryEvent,
   type SentryLevel,
 } from "@valk/shared";
+import { getServer } from "../server/settings";
 
 const STORAGE_KEY = "valk:pending-logs";
 const FLUSH_INTERVAL_MS = 5000;
@@ -42,21 +43,16 @@ function genId(): string {
   return "sess-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-function apiBase(): string {
-  const extra = Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined;
-  return extra?.apiBaseUrl ?? "";
-}
-
 function monotonic(): number {
   const p = (globalThis as { performance?: { now?: () => number } }).performance;
   return p?.now ? Math.round(p.now()) : Date.now();
 }
 
 const send = async (batch: LogBatch): Promise<boolean> => {
-  const base = apiBase();
+  const base = (await getServer())?.url;
   if (!base) return false; // pas de serveur configuré → on garde en buffer (capé)
   try {
-    const res = await fetch(`${base.replace(/\/$/, "")}/api/logs`, {
+    const res = await fetch(`${base}/api/logs`, {
       method: "POST",
       headers: {
         "content-type": "application/json",

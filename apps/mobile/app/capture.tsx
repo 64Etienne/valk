@@ -127,7 +127,7 @@ export default function Capture() {
   // Capture
   return (
     <View style={styles.fill}>
-      <CameraView ref={camRef} style={styles.fill} facing="front" mode="video" videoQuality="720p" />
+      <CameraView ref={camRef} style={styles.fill} facing="front" mode="video" videoQuality="1080p" videoStabilizationMode="off" />
       <View style={styles.overlay} pointerEvents="box-none">
         <View style={styles.topBar}>
           <Pressable onPress={() => router.back()} hitSlop={12}>
@@ -198,7 +198,7 @@ function Playback({
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: "#000" },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#0b0b12", padding: 32 },
-  overlay: { ...StyleSheet.absoluteFillObject, paddingTop: 56, paddingBottom: 40, justifyContent: "space-between" },
+  overlay: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, paddingTop: 56, paddingBottom: 40, justifyContent: "space-between" },
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
   controls: { alignItems: "center", gap: 12, paddingHorizontal: 20 },
   controlsRow: { flexDirection: "row", justifyContent: "center", gap: 14, paddingHorizontal: 20 },

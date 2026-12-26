@@ -1,0 +1,5 @@
+"""Rend le paquet `valk` importable depuis les tests, quel que soit le dossier de lancement."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))

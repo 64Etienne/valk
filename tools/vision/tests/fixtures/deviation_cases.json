@@ -1,0 +1,1115 @@
+[
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8239,
+    "catchupAmp": 1.898,
+    "saccLatency": 181.2,
+    "holdDrift": 0.3
+   },
+   {
+    "gainFast": 0.8094,
+    "catchupAmp": 1.598,
+    "saccLatency": 208.0,
+    "holdDrift": 0.13
+   }
+  ],
+  "current": {
+   "gainFast": 0.8182,
+   "catchupAmp": 1.794,
+   "saccLatency": 200.7,
+   "holdDrift": 0.09
+  },
+  "expected": {
+   "ready": false,
+   "score": null,
+   "p": null,
+   "level": null,
+   "power05": null,
+   "profile": null
+  },
+  "z": [
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8239,
+    "catchupAmp": 1.898,
+    "saccLatency": 181.2,
+    "holdDrift": 0.3
+   },
+   {
+    "gainFast": 0.8094,
+    "catchupAmp": 1.598,
+    "saccLatency": 208.0,
+    "holdDrift": 0.13
+   }
+  ],
+  "current": {
+   "gainFast": 0.7206,
+   "catchupAmp": 1.943,
+   "saccLatency": 196.3,
+   "holdDrift": 0.31
+  },
+  "expected": {
+   "ready": false,
+   "score": null,
+   "p": null,
+   "level": null,
+   "power05": null,
+   "profile": null
+  },
+  "z": [
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8239,
+    "catchupAmp": 1.898,
+    "saccLatency": 181.2,
+    "holdDrift": 0.3
+   },
+   {
+    "gainFast": 0.8094,
+    "catchupAmp": 1.598,
+    "saccLatency": 208.0,
+    "holdDrift": 0.13
+   }
+  ],
+  "current": {
+   "gainFast": 0.5787,
+   "catchupAmp": 2.211,
+   "saccLatency": 192.9,
+   "holdDrift": 1.75
+  },
+  "expected": {
+   "ready": false,
+   "score": null,
+   "p": null,
+   "level": null,
+   "power05": null,
+   "profile": null
+  },
+  "z": [
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8239,
+    "catchupAmp": 1.898,
+    "saccLatency": 181.2,
+    "holdDrift": 0.3
+   },
+   {
+    "gainFast": 0.8094,
+    "catchupAmp": 1.598,
+    "saccLatency": 208.0,
+    "holdDrift": 0.13
+   }
+  ],
+  "current": {
+   "gainFast": 0.6741,
+   "catchupAmp": 1.538,
+   "saccLatency": 192.7,
+   "holdDrift": -0.17
+  },
+  "expected": {
+   "ready": false,
+   "score": null,
+   "p": null,
+   "level": null,
+   "power05": null,
+   "profile": null
+  },
+  "z": [
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8239,
+    "catchupAmp": 1.898,
+    "saccLatency": 181.2,
+    "holdDrift": 0.3
+   },
+   {
+    "gainFast": 0.8094,
+    "catchupAmp": 1.598,
+    "saccLatency": 208.0,
+    "holdDrift": 0.13
+   }
+  ],
+  "current": {
+   "gainFast": 0.9462,
+   "catchupAmp": 1.234,
+   "saccLatency": 176.4,
+   "holdDrift": -0.27
+  },
+  "expected": {
+   "ready": false,
+   "score": null,
+   "p": null,
+   "level": null,
+   "power05": null,
+   "profile": null
+  },
+  "z": [
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8036,
+    "catchupAmp": 1.251,
+    "saccLatency": 185.2,
+    "holdDrift": -0.34
+   },
+   {
+    "gainFast": 0.7618,
+    "catchupAmp": 1.868,
+    "saccLatency": 169.1,
+    "holdDrift": 0.26
+   },
+   {
+    "gainFast": 0.8334,
+    "catchupAmp": 1.588,
+    "saccLatency": 194.4,
+    "holdDrift": 0.21
+   }
+  ],
+  "current": {
+   "gainFast": 0.8629,
+   "catchupAmp": 1.604,
+   "saccLatency": 184.4,
+   "holdDrift": -0.02
+  },
+  "expected": {
+   "ready": true,
+   "score": -0.6055960942119232,
+   "p": 0.7276085017084537,
+   "level": "normal",
+   "power05": 0.8703406380531242,
+   "profile": null
+  },
+  "z": [
+   -1.056316456079944,
+   0.11483507133804353,
+   0.10983701838587605,
+   -0.13824530951604724
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8036,
+    "catchupAmp": 1.251,
+    "saccLatency": 185.2,
+    "holdDrift": -0.34
+   },
+   {
+    "gainFast": 0.7618,
+    "catchupAmp": 1.868,
+    "saccLatency": 169.1,
+    "holdDrift": 0.26
+   },
+   {
+    "gainFast": 0.8334,
+    "catchupAmp": 1.588,
+    "saccLatency": 194.4,
+    "holdDrift": 0.21
+   }
+  ],
+  "current": {
+   "gainFast": 0.6655,
+   "catchupAmp": 2.188,
+   "saccLatency": 192.1,
+   "holdDrift": 0.61
+  },
+  "expected": {
+   "ready": true,
+   "score": 2.5872654491721865,
+   "p": 0.004837051664119185,
+   "level": "net",
+   "power05": 0.8703406380531242,
+   "profile": "alcool"
+  },
+  "z": [
+   2.0193708478757153,
+   1.816123128286791,
+   0.66418115808572,
+   1.1813794157600732
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8036,
+    "catchupAmp": 1.251,
+    "saccLatency": 185.2,
+    "holdDrift": -0.34
+   },
+   {
+    "gainFast": 0.7618,
+    "catchupAmp": 1.868,
+    "saccLatency": 169.1,
+    "holdDrift": 0.26
+   },
+   {
+    "gainFast": 0.8334,
+    "catchupAmp": 1.588,
+    "saccLatency": 194.4,
+    "holdDrift": 0.21
+   }
+  ],
+  "current": {
+   "gainFast": 0.562,
+   "catchupAmp": 2.346,
+   "saccLatency": 200.0,
+   "holdDrift": 1.38
+  },
+  "expected": {
+   "ready": true,
+   "score": 3.878820675577069,
+   "p": 5.248204655172728e-05,
+   "level": "net",
+   "power05": 0.8703406380531242,
+   "profile": "alcool"
+  },
+  "z": [
+   2.986988941258485,
+   2.16847881212807,
+   1.1943794144321658,
+   2.391863630075301
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8036,
+    "catchupAmp": 1.251,
+    "saccLatency": 185.2,
+    "holdDrift": -0.34
+   },
+   {
+    "gainFast": 0.7618,
+    "catchupAmp": 1.868,
+    "saccLatency": 169.1,
+    "holdDrift": 0.26
+   },
+   {
+    "gainFast": 0.8334,
+    "catchupAmp": 1.588,
+    "saccLatency": 194.4,
+    "holdDrift": 0.21
+   }
+  ],
+  "current": {
+   "gainFast": 0.7447,
+   "catchupAmp": 1.138,
+   "saccLatency": 189.3,
+   "holdDrift": -0.01
+  },
+  "expected": {
+   "ready": true,
+   "score": -0.013989805034164395,
+   "p": 0.5055809426767381,
+   "level": "normal",
+   "power05": 0.8703406380531242,
+   "profile": null
+  },
+  "z": [
+   0.924223772807248,
+   -1.332961173668065,
+   0.46548680592686764,
+   -0.11643838023131314
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8036,
+    "catchupAmp": 1.251,
+    "saccLatency": 185.2,
+    "holdDrift": -0.34
+   },
+   {
+    "gainFast": 0.7618,
+    "catchupAmp": 1.868,
+    "saccLatency": 169.1,
+    "holdDrift": 0.26
+   },
+   {
+    "gainFast": 0.8334,
+    "catchupAmp": 1.588,
+    "saccLatency": 194.4,
+    "holdDrift": 0.21
+   }
+  ],
+  "current": {
+   "gainFast": 1.0287,
+   "catchupAmp": 0.914,
+   "saccLatency": 179.1,
+   "holdDrift": -0.25
+  },
+  "expected": {
+   "ready": true,
+   "score": -2.878595828201471,
+   "p": 0.9980027504901696,
+   "level": "normal",
+   "power05": 0.8703406380531242,
+   "profile": null
+  },
+  "z": [
+   -2.9227552629679363,
+   -1.9005921936272256,
+   -0.2776586442772232,
+   -0.6322914037733911
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8136,
+    "catchupAmp": 1.517,
+    "saccLatency": 196.1,
+    "holdDrift": -0.13
+   },
+   {
+    "gainFast": 0.8168,
+    "catchupAmp": 1.72,
+    "saccLatency": 207.5,
+    "holdDrift": -0.38
+   },
+   {
+    "gainFast": 0.8825,
+    "catchupAmp": 1.838,
+    "saccLatency": 185.4,
+    "holdDrift": 0.16
+   },
+   {
+    "gainFast": 0.8009,
+    "catchupAmp": 1.976,
+    "saccLatency": 192.0,
+    "holdDrift": 0.06
+   },
+   {
+    "gainFast": 0.8106,
+    "catchupAmp": 1.61,
+    "saccLatency": 188.3,
+    "holdDrift": -0.08
+   }
+  ],
+  "current": {
+   "gainFast": 0.9044,
+   "catchupAmp": 1.272,
+   "saccLatency": 155.7,
+   "holdDrift": 0.08
+  },
+  "expected": {
+   "ready": true,
+   "score": -1.9406973420767932,
+   "p": 0.9738525005153812,
+   "level": "normal",
+   "power05": 0.9636648277037326,
+   "profile": null
+  },
+  "z": [
+   -1.4435530150840967,
+   -1.6450580015389167,
+   -2.656190204349181,
+   0.40623193062916085
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8136,
+    "catchupAmp": 1.517,
+    "saccLatency": 196.1,
+    "holdDrift": -0.13
+   },
+   {
+    "gainFast": 0.8168,
+    "catchupAmp": 1.72,
+    "saccLatency": 207.5,
+    "holdDrift": -0.38
+   },
+   {
+    "gainFast": 0.8825,
+    "catchupAmp": 1.838,
+    "saccLatency": 185.4,
+    "holdDrift": 0.16
+   },
+   {
+    "gainFast": 0.8009,
+    "catchupAmp": 1.976,
+    "saccLatency": 192.0,
+    "holdDrift": 0.06
+   },
+   {
+    "gainFast": 0.8106,
+    "catchupAmp": 1.61,
+    "saccLatency": 188.3,
+    "holdDrift": -0.08
+   }
+  ],
+  "current": {
+   "gainFast": 0.6949,
+   "catchupAmp": 2.298,
+   "saccLatency": 198.0,
+   "holdDrift": 0.37
+  },
+  "expected": {
+   "ready": true,
+   "score": 2.675451863435749,
+   "p": 0.0037314294670434123,
+   "level": "net",
+   "power05": 0.9636648277037326,
+   "profile": "alcool"
+  },
+  "z": [
+   2.189781229945132,
+   1.9603535147232491,
+   0.34895476824585225,
+   1.1369049864874496
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8136,
+    "catchupAmp": 1.517,
+    "saccLatency": 196.1,
+    "holdDrift": -0.13
+   },
+   {
+    "gainFast": 0.8168,
+    "catchupAmp": 1.72,
+    "saccLatency": 207.5,
+    "holdDrift": -0.38
+   },
+   {
+    "gainFast": 0.8825,
+    "catchupAmp": 1.838,
+    "saccLatency": 185.4,
+    "holdDrift": 0.16
+   },
+   {
+    "gainFast": 0.8009,
+    "catchupAmp": 1.976,
+    "saccLatency": 192.0,
+    "holdDrift": 0.06
+   },
+   {
+    "gainFast": 0.8106,
+    "catchupAmp": 1.61,
+    "saccLatency": 188.3,
+    "holdDrift": -0.08
+   }
+  ],
+  "current": {
+   "gainFast": 0.6303,
+   "catchupAmp": 3.014,
+   "saccLatency": 205.3,
+   "holdDrift": 1.73
+  },
+  "expected": {
+   "ready": true,
+   "score": 4.8167872477727425,
+   "p": 7.294404639202057e-07,
+   "level": "net",
+   "power05": 0.9636648277037326,
+   "profile": "alcool"
+  },
+  "z": [
+   2.9351289021551175,
+   3.4807620438773466,
+   0.9449234283372655,
+   3.4213609229647566
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8136,
+    "catchupAmp": 1.517,
+    "saccLatency": 196.1,
+    "holdDrift": -0.13
+   },
+   {
+    "gainFast": 0.8168,
+    "catchupAmp": 1.72,
+    "saccLatency": 207.5,
+    "holdDrift": -0.38
+   },
+   {
+    "gainFast": 0.8825,
+    "catchupAmp": 1.838,
+    "saccLatency": 185.4,
+    "holdDrift": 0.16
+   },
+   {
+    "gainFast": 0.8009,
+    "catchupAmp": 1.976,
+    "saccLatency": 192.0,
+    "holdDrift": 0.06
+   },
+   {
+    "gainFast": 0.8106,
+    "catchupAmp": 1.61,
+    "saccLatency": 188.3,
+    "holdDrift": -0.08
+   }
+  ],
+  "current": {
+   "gainFast": 0.746,
+   "catchupAmp": 1.702,
+   "saccLatency": 182.5,
+   "holdDrift": 0.56
+  },
+  "expected": {
+   "ready": true,
+   "score": 1.176893629428376,
+   "p": 0.11961898255840553,
+   "level": "normal",
+   "power05": 0.9636648277037326,
+   "profile": null
+  },
+  "z": [
+   1.4330962424566631,
+   -0.11598431152277132,
+   -0.9386105824491078,
+   1.5727142767374573
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8136,
+    "catchupAmp": 1.517,
+    "saccLatency": 196.1,
+    "holdDrift": -0.13
+   },
+   {
+    "gainFast": 0.8168,
+    "catchupAmp": 1.72,
+    "saccLatency": 207.5,
+    "holdDrift": -0.38
+   },
+   {
+    "gainFast": 0.8825,
+    "catchupAmp": 1.838,
+    "saccLatency": 185.4,
+    "holdDrift": 0.16
+   },
+   {
+    "gainFast": 0.8009,
+    "catchupAmp": 1.976,
+    "saccLatency": 192.0,
+    "holdDrift": 0.06
+   },
+   {
+    "gainFast": 0.8106,
+    "catchupAmp": 1.61,
+    "saccLatency": 188.3,
+    "holdDrift": -0.08
+   }
+  ],
+  "current": {
+   "gainFast": 0.9869,
+   "catchupAmp": 1.115,
+   "saccLatency": 160.0,
+   "holdDrift": -0.04
+  },
+  "expected": {
+   "ready": true,
+   "score": -2.882653060023547,
+   "p": 0.9980282924882561,
+   "level": "normal",
+   "power05": 0.9636648277037326,
+   "profile": null
+  },
+  "z": [
+   -2.5860904881910853,
+   -2.1039688642781216,
+   -2.4347720321481643,
+   0.09005546956222168
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.7859,
+    "catchupAmp": 1.441,
+    "saccLatency": 177.7,
+    "holdDrift": -0.0
+   },
+   {
+    "gainFast": 0.8654,
+    "catchupAmp": 1.564,
+    "saccLatency": 176.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8227,
+    "catchupAmp": 1.817,
+    "saccLatency": 201.4,
+    "holdDrift": 0.07
+   },
+   {
+    "gainFast": 0.8141,
+    "catchupAmp": 1.641,
+    "saccLatency": 179.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8763,
+    "catchupAmp": 1.684,
+    "saccLatency": 187.7,
+    "holdDrift": 0.05
+   },
+   {
+    "gainFast": 0.788,
+    "catchupAmp": 1.491,
+    "saccLatency": 186.2,
+    "holdDrift": -0.07
+   },
+   {
+    "gainFast": 0.8021,
+    "catchupAmp": 1.338,
+    "saccLatency": 193.3,
+    "holdDrift": 0.11
+   },
+   {
+    "gainFast": 0.7727,
+    "catchupAmp": 1.195,
+    "saccLatency": 189.9,
+    "holdDrift": 0.32
+   }
+  ],
+  "current": {
+   "gainFast": 0.7899,
+   "catchupAmp": 1.554,
+   "saccLatency": 184.6,
+   "holdDrift": 0.23
+  },
+  "expected": {
+   "ready": true,
+   "score": 0.4843412193458958,
+   "p": 0.3140718636530696,
+   "level": "normal",
+   "power05": 0.9822033922876143,
+   "profile": null
+  },
+  "z": [
+   0.5271039886687531,
+   0.1415845289679039,
+   -0.1730727179423605,
+   0.35970308037461496
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.7859,
+    "catchupAmp": 1.441,
+    "saccLatency": 177.7,
+    "holdDrift": -0.0
+   },
+   {
+    "gainFast": 0.8654,
+    "catchupAmp": 1.564,
+    "saccLatency": 176.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8227,
+    "catchupAmp": 1.817,
+    "saccLatency": 201.4,
+    "holdDrift": 0.07
+   },
+   {
+    "gainFast": 0.8141,
+    "catchupAmp": 1.641,
+    "saccLatency": 179.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8763,
+    "catchupAmp": 1.684,
+    "saccLatency": 187.7,
+    "holdDrift": 0.05
+   },
+   {
+    "gainFast": 0.788,
+    "catchupAmp": 1.491,
+    "saccLatency": 186.2,
+    "holdDrift": -0.07
+   },
+   {
+    "gainFast": 0.8021,
+    "catchupAmp": 1.338,
+    "saccLatency": 193.3,
+    "holdDrift": 0.11
+   },
+   {
+    "gainFast": 0.7727,
+    "catchupAmp": 1.195,
+    "saccLatency": 189.9,
+    "holdDrift": 0.32
+   }
+  ],
+  "current": {
+   "gainFast": 0.6679,
+   "catchupAmp": 2.46,
+   "saccLatency": 197.0,
+   "holdDrift": 0.58
+  },
+  "expected": {
+   "ready": true,
+   "score": 3.747462556201825,
+   "p": 8.931624617602996e-05,
+   "level": "net",
+   "power05": 0.9822033922876143,
+   "profile": "alcool"
+  },
+  "z": [
+   2.617673171379693,
+   3.2553376803751934,
+   0.9692146589474014,
+   1.4233929418482454
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.7859,
+    "catchupAmp": 1.441,
+    "saccLatency": 177.7,
+    "holdDrift": -0.0
+   },
+   {
+    "gainFast": 0.8654,
+    "catchupAmp": 1.564,
+    "saccLatency": 176.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8227,
+    "catchupAmp": 1.817,
+    "saccLatency": 201.4,
+    "holdDrift": 0.07
+   },
+   {
+    "gainFast": 0.8141,
+    "catchupAmp": 1.641,
+    "saccLatency": 179.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8763,
+    "catchupAmp": 1.684,
+    "saccLatency": 187.7,
+    "holdDrift": 0.05
+   },
+   {
+    "gainFast": 0.788,
+    "catchupAmp": 1.491,
+    "saccLatency": 186.2,
+    "holdDrift": -0.07
+   },
+   {
+    "gainFast": 0.8021,
+    "catchupAmp": 1.338,
+    "saccLatency": 193.3,
+    "holdDrift": 0.11
+   },
+   {
+    "gainFast": 0.7727,
+    "catchupAmp": 1.195,
+    "saccLatency": 189.9,
+    "holdDrift": 0.32
+   }
+  ],
+  "current": {
+   "gainFast": 0.621,
+   "catchupAmp": 2.625,
+   "saccLatency": 194.5,
+   "holdDrift": 1.66
+  },
+  "expected": {
+   "ready": true,
+   "score": 5.1924653931562075,
+   "p": 1.0376372716613957e-07,
+   "level": "net",
+   "power05": 0.9822033922876143,
+   "profile": "alcool"
+  },
+  "z": [
+   3.199676480300077,
+   3.616756696619181,
+   0.7452561862589384,
+   3.6878168171283883
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.7859,
+    "catchupAmp": 1.441,
+    "saccLatency": 177.7,
+    "holdDrift": -0.0
+   },
+   {
+    "gainFast": 0.8654,
+    "catchupAmp": 1.564,
+    "saccLatency": 176.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8227,
+    "catchupAmp": 1.817,
+    "saccLatency": 201.4,
+    "holdDrift": 0.07
+   },
+   {
+    "gainFast": 0.8141,
+    "catchupAmp": 1.641,
+    "saccLatency": 179.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8763,
+    "catchupAmp": 1.684,
+    "saccLatency": 187.7,
+    "holdDrift": 0.05
+   },
+   {
+    "gainFast": 0.788,
+    "catchupAmp": 1.491,
+    "saccLatency": 186.2,
+    "holdDrift": -0.07
+   },
+   {
+    "gainFast": 0.8021,
+    "catchupAmp": 1.338,
+    "saccLatency": 193.3,
+    "holdDrift": 0.11
+   },
+   {
+    "gainFast": 0.7727,
+    "catchupAmp": 1.195,
+    "saccLatency": 189.9,
+    "holdDrift": 0.32
+   }
+  ],
+  "current": {
+   "gainFast": 0.6711,
+   "catchupAmp": 1.727,
+   "saccLatency": 194.4,
+   "holdDrift": -0.04
+  },
+  "expected": {
+   "ready": true,
+   "score": 1.7509204507970801,
+   "p": 0.03997980677342172,
+   "level": "leger",
+   "power05": 0.9822033922876143,
+   "profile": "indetermine"
+  },
+  "z": [
+   2.573707978758751,
+   0.8790605311485631,
+   0.7361958670464944,
+   -0.502353461640331
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.7859,
+    "catchupAmp": 1.441,
+    "saccLatency": 177.7,
+    "holdDrift": -0.0
+   },
+   {
+    "gainFast": 0.8654,
+    "catchupAmp": 1.564,
+    "saccLatency": 176.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8227,
+    "catchupAmp": 1.817,
+    "saccLatency": 201.4,
+    "holdDrift": 0.07
+   },
+   {
+    "gainFast": 0.8141,
+    "catchupAmp": 1.641,
+    "saccLatency": 179.2,
+    "holdDrift": 0.23
+   },
+   {
+    "gainFast": 0.8763,
+    "catchupAmp": 1.684,
+    "saccLatency": 187.7,
+    "holdDrift": 0.05
+   },
+   {
+    "gainFast": 0.788,
+    "catchupAmp": 1.491,
+    "saccLatency": 186.2,
+    "holdDrift": -0.07
+   },
+   {
+    "gainFast": 0.8021,
+    "catchupAmp": 1.338,
+    "saccLatency": 193.3,
+    "holdDrift": 0.11
+   },
+   {
+    "gainFast": 0.7727,
+    "catchupAmp": 1.195,
+    "saccLatency": 189.9,
+    "holdDrift": 0.32
+   }
+  ],
+  "current": {
+   "gainFast": 0.9695,
+   "catchupAmp": 1.342,
+   "saccLatency": 168.7,
+   "holdDrift": -0.19
+  },
+  "expected": {
+   "ready": true,
+   "score": -2.5740943895442916,
+   "p": 0.9949748574647479,
+   "level": "normal",
+   "power05": 0.9822033922876143,
+   "profile": null
+  },
+  "z": [
+   -2.693233151532752,
+   -0.7696159767789645,
+   -1.5799620338570577,
+   -0.9674645782844595
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8039,
+    "catchupAmp": 1.811,
+    "saccLatency": 195.1,
+    "holdDrift": -0.09
+   },
+   {
+    "gainFast": 0.8354,
+    "catchupAmp": 1.555,
+    "saccLatency": 182.9,
+    "holdDrift": 0.35
+   },
+   {
+    "gainFast": 0.8537,
+    "catchupAmp": 1.506,
+    "saccLatency": 190.8,
+    "holdDrift": 0.2
+   },
+   {
+    "gainFast": 0.7938,
+    "catchupAmp": 1.626,
+    "saccLatency": 196.3,
+    "holdDrift": -0.26
+   }
+  ],
+  "current": {
+   "gainFast": 0.6,
+   "catchupAmp": null,
+   "saccLatency": 220.0,
+   "holdDrift": null
+  },
+  "expected": {
+   "ready": true,
+   "score": 3.6175883240030156,
+   "p": 0.00014868043540849918,
+   "level": "net",
+   "power05": 0.8260332568431434,
+   "profile": "indetermine"
+  },
+  "z": [
+   3.077855212595185,
+   null,
+   2.1666532999016073,
+   null
+  ]
+ },
+ {
+  "baseline": [
+   {
+    "gainFast": 0.8334,
+    "catchupAmp": 1.796,
+    "saccLatency": 194.8,
+    "holdDrift": -0.17
+   },
+   {
+    "gainFast": 0.8331,
+    "catchupAmp": 1.479,
+    "saccLatency": 195.4,
+    "holdDrift": 0.22
+   },
+   {
+    "gainFast": 0.8289,
+    "catchupAmp": 1.498,
+    "saccLatency": 184.4,
+    "holdDrift": 0.27
+   },
+   {
+    "gainFast": 0.7831,
+    "catchupAmp": 1.748,
+    "saccLatency": 194.9,
+    "holdDrift": 0.04
+   }
+  ],
+  "current": {
+   "gainFast": 0.6
+  },
+  "expected": {
+   "ready": false,
+   "score": null,
+   "p": null,
+   "level": null,
+   "power05": null,
+   "profile": null
+  },
+  "z": [
+   3.089710260064887,
+   null,
+   null,
+   null
+  ]
+ }
+]
