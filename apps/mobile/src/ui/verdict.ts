@@ -45,14 +45,17 @@ export function verdict(c: CaptureView): Verdict {
   return { title: "Dans ta normale", detail: "Aucun écart mesurable. Un petit effet peut passer inaperçu.", color: C.ok };
 }
 
+/** « 198 ms » mais « 2,60° » : le degré se colle au nombre. */
+const spaced = (unit: string) => (unit && !unit.startsWith("°") ? ` ${unit}` : unit);
+
 export function formatValue(i: DeviationItem): string {
   if (i.value == null) return "—";
   const v = i.unit === "ms" ? i.value.toFixed(0) : i.value.toFixed(2);
-  return `${v.replace(".", ",")}${i.unit ? ` ${i.unit}` : ""}`;
+  return `${v.replace(".", ",")}${spaced(i.unit)}`;
 }
 export function formatChange(i: DeviationItem): string | null {
   if (i.change == null) return null;
   const s = i.change >= 0 ? "+" : "−";
   const a = Math.abs(i.change);
-  return i.relative ? `${s}${(100 * a).toFixed(0)} %` : `${s}${a.toFixed(2).replace(".", ",")} ${i.unit}`;
+  return i.relative ? `${s}${(100 * a).toFixed(0)} %` : `${s}${a.toFixed(2).replace(".", ",")}${spaced(i.unit)}`;
 }

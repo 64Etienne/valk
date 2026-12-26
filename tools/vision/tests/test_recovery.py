@@ -89,3 +89,26 @@ def test_calibration_ratee_est_signalee():
     junk = np.cumsum(rng.normal(0, 0.004, (len(t), 2)), axis=0)
     rep = analyze_signal(t, junk, np.full((len(t), 2), 0.6), np.zeros(len(t)), stim, DIST, 20.0)
     assert not quality(rep, None, None, None)["usable"]
+
+
+def test_un_oeil_jamais_mesure_ne_prive_pas_l_autre_de_son_reflet():
+    from valk.extract import Extraction
+    from valk.gaze import build
+
+    n = 120
+    rng = np.random.default_rng(0)
+    nan = np.full
+    c = np.array([[400.0, 300.0], [700.0, 300.0]])
+    lb = nan((n, 2, 3), np.nan)
+    lb[:, 0] = (c[0, 0], c[0, 1], 30.0)
+    lb[:, 0, 0] += rng.normal(0, 0.05, n)
+    gl = nan((n, 2, 4, 4), np.nan)
+    gl[:, 0, 0] = (c[0, 0] + 2, c[0, 1], 120.0, 12.0)
+    ex = Extraction(
+        t=np.arange(n) / 30, ok=np.ones(n, bool), lb=lb, lb_rms=np.where(np.isfinite(lb[..., 0]), 0.4, np.nan), gl=gl,
+        mp=np.tile(np.concatenate([c, [[60], [60]]], axis=1), (n, 1, 1)), mid=np.tile(c, (n, 1, 1)),
+        aperture=np.full((n, 2), 0.7), head=np.zeros((n, 3)), face=np.zeros((n, 3)), luma_face=np.full(n, 100.0),
+        luma_all=np.full(n, 100.0), width=1920, height=1080, fps=30.0,
+    )
+    gz = build(ex)
+    assert gz.eyes[0].quality["glintPct"] > 95 and gz.eyes[1].quality["glintPct"] == 0

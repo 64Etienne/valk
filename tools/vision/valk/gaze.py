@@ -186,8 +186,10 @@ def build(ex: Extraction) -> GazeRaw:
 
     eyes: list[EyeTrack] = []
     r_all = [float(np.nanmedian(ex.lb[:, e, 2])) if np.isfinite(ex.lb[:, e, 2]).any() else float("nan") for e in (0, 1)]
-    if np.isfinite(r_all).all():
-        paths = track_glints(ex.lb[:, :, :2], mid, ex.gl, np.array(r_all), u)
+    if np.isfinite(r_all).any():
+        # un œil non mesuré garde ses coûts « absent » ; son rayon n'intervient que dans les divisions
+        r_known = [r if np.isfinite(r) else float(np.nanmean(r_all)) for r in r_all]
+        paths = track_glints(ex.lb[:, :, :2], mid, ex.gl, np.array(r_known), u)
     else:
         paths = np.full((n, 2), -1)
     for e in (0, 1):

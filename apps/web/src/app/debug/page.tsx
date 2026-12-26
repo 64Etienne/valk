@@ -73,7 +73,7 @@ function Gauge({ z }: { z: number }) {
 function change(i: DeviationItem): string {
   if (i.change == null) return "";
   const s = i.change >= 0 ? "+" : "−";
-  return i.relative ? `${s}${Math.abs(100 * i.change).toFixed(0)} %` : `${s}${fr(Math.abs(i.change))} ${i.unit}`;
+  return i.relative ? `${s}${Math.abs(100 * i.change).toFixed(0)} %` : `${s}${fr(Math.abs(i.change))}${i.unit.startsWith("°") ? "" : " "}${i.unit}`;
 }
 
 function Measures({ view }: { view: CaptureView }) {
@@ -95,7 +95,8 @@ function Measures({ view }: { view: CaptureView }) {
             <tr key={i.key} className="border-t border-white/5">
               <td className="py-3 pr-4 text-zinc-100">{i.label}</td>
               <td className="py-3 pr-4 text-right font-semibold text-white">
-                {fr(i.value, i.unit === "ms" ? 0 : 2)} {i.unit}
+                {fr(i.value, i.unit === "ms" ? 0 : 2)}
+                {i.value != null && (i.unit.startsWith("°") ? i.unit : ` ${i.unit}`)}
               </td>
               <td className="py-3 pr-4 text-right text-zinc-300">
                 {i.mean != null ? `${fr(i.mean, i.unit === "ms" ? 0 : 2)} ± ${fr(i.sd, i.unit === "ms" ? 0 : 2)}` : "—"}
@@ -194,7 +195,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
             <div className="flex items-baseline justify-between">
               <h2 className="font-semibold">Référence sobre</h2>
               <span className={refs.length >= MIN_BASELINE ? "text-emerald-300" : "text-amber-300"}>
-                {refs.length} / {MIN_BASELINE}
+                {refs.length >= MIN_BASELINE ? `${refs.length} séances` : `${refs.length} sur ${MIN_BASELINE}`}
               </span>
             </div>
             <p className="mt-2 text-sm text-zinc-400">

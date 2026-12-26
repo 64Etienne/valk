@@ -40,6 +40,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "publier": "./publier.sh",
     "export": "expo export --platform ios --no-bytecode"
   },
   "private": true

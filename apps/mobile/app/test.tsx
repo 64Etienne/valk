@@ -85,11 +85,17 @@ export default function Test() {
     setStep("compte");
     try {
       // l'enregistrement démarre pendant le compte à rebours : exposition et mise au point se posent
+      let failed: unknown = null;
+      const rec = cam.current?.recordAsync({
+        maxDuration: Math.ceil(timeline.durationMs / 1000) + 15,
+        codec: "hvc1",
+        progressUpdateInterval: 0.2,
+      });
+      // l'échec est retenu tout de suite : inutile de faire passer 1 min 40 de test sans vidéo
       recording.current =
-        cam.current?.recordAsync({
-          maxDuration: Math.ceil(timeline.durationMs / 1000) + 15,
-          codec: "hvc1",
-          progressUpdateInterval: 0.2,
+        rec?.catch((e: unknown) => {
+          failed = e ?? new Error("enregistrement refusé");
+          return undefined;
         }) ?? null;
       for (let c = 3; c > 0; c--) {
         setCount(c);
@@ -98,10 +104,12 @@ export default function Test() {
       }
       for (let i = 0; i < 20 && recordedS.current < 0.5; i++) await wait(100);
       if (cancelled.current) return;
+      if (failed || recordedS.current < 0.5) throw failed ?? new Error("aucune image enregistrée");
       logger.info("test", "start", { seed, recorded: recordedS.current, travelMm: geo.travelMm, model: Device.modelId });
       setStep("test");
     } catch (e) {
       logger.captureException(e, { where: "test.begin" });
+      cam.current?.stopRecording();
       setError("la caméra n'a pas pu démarrer l'enregistrement");
       setStep("echec");
     }
@@ -114,6 +122,10 @@ export default function Test() {
       const clip = await recording.current;
       if (cancelled.current) return;
       if (!clip?.uri) throw new Error("enregistrement vide");
+      // moins de 20 images par seconde affichées : le relevé des instants n'est pas digne de confiance
+      if (log.darkOn.length !== timeline.markers.length || log.frames.n < timeline.durationMs / 50) {
+        throw new Error("l'affichage du test a été interrompu, recommence sans changer d'app");
+      }
       const real = applyActualTimes(timeline, displayPlan(timeline), log.darkOn, log.darkOff, log.segOn);
       const sidecar: SidecarV2 = {
         schemaVersion: 2,

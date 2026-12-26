@@ -95,6 +95,14 @@ async function runOne(id: string): Promise<void> {
   if (!cap) return;
   const set = (status: "running" | "done" | "failed", progress: number, error: string | null = null) =>
     store.setJob(id, { status, progress, error, updatedAt: Date.now() });
+  /** Appelé depuis un évènement du processus : une erreur non rattrapée y arrêterait le serveur. */
+  const safely = (f: () => void) => {
+    try {
+      f();
+    } catch (e) {
+      console.error("VALK suivi d'analyse:", id, e);
+    }
+  };
   set("running", 0);
   let last = 0;
   let stored = false;
@@ -113,10 +121,10 @@ async function runOne(id: string): Promise<void> {
         onProgress: (p) => {
           if (!stored && p - last >= 0.02) {
             last = p;
-            set("running", p);
+            safely(() => set("running", p));
           }
         },
-        onReport: load,
+        onReport: () => safely(load), // relu à la fin si cette lecture échoue
       },
     );
     load();

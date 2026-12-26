@@ -177,7 +177,8 @@ def estimate_offset(
     # intervalle à 95 % par vraisemblance profilée : RSS(b) ≤ RSS_min · (1 + F/(n − 3)), F ≈ 4
     dof = max(1, int(near_edge.sum()) - 3)
     inside = fine[vals <= vals[j] * (1.0 + 4.0 / dof)]
-    unc = float(max(0.25, (inside.max() - inside.min()) / 2)) if len(inside) else float("inf")
+    # + 1,5 ms : part que le bruit ne montre pas (forme réelle du flash, balayage de l'obturateur)
+    unc = float(np.hypot((inside.max() - inside.min()) / 2, 1.5)) if len(inside) else float("inf")
     score, amp = _score(yd, _expected(t_ms, dt, markers, b, e))
     contrast = abs(amp) / noise
 

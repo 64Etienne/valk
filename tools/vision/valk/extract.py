@@ -15,10 +15,11 @@ from __future__ import annotations
 
 import json
 import math
+import multiprocessing
 import queue
 import subprocess
 from collections import deque
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 import cv2
@@ -27,7 +28,7 @@ import numpy as np
 from .eyefit import find_glints, fit_limbus
 
 EXTRACT_VERSION = 3
-MP_LONG_SIDE = 1280  # MediaPipe réduit de toute façon le visage à 256 px : inutile de lui donner du 4K
+MP_LONG_SIDE = 960  # MediaPipe réduit de toute façon le visage à 256 px : inutile de lui donner plus
 MAX_GLINTS = 4
 
 # Repères MediaPipe (478 points). Œil 0 = à gauche dans l'image, œil 1 = à droite.
@@ -267,10 +268,25 @@ def _detect_all(clip: str, model_path: str, max_frames: int | None, workers: int
     return rows, crops, t_cv, W, H, fps
 
 
+def _fit_part(jobs: list) -> list:
+    """Limbe à rayon imposé et reflets, pour une série de vignettes."""
+    out = []
+    for k, e, crop, ox, oy, cx, cy, r0, rm, off in jobs:
+        fit = None
+        if rm is not None:
+            x0, y0 = cx + off[0], cy + off[1]
+            fit = fit_limbus(crop, x0, y0, rm, fixed_r=rm, prior_y=y0)
+        gx, gy, gr = (fit["cx"], fit["cy"], fit["r"]) if fit else (cx, cy, r0)
+        glints = [(x + ox, y + oy, st, a) for x, y, st, a in find_glints(crop, gx, gy, gr, MAX_GLINTS)]
+        out.append((k, e, (fit["cx"] + ox, fit["cy"] + oy, fit["r"]) if fit else None, fit["rms"] if fit else math.nan, glints))
+    return out
+
+
 def extract(clip: str, model_path: str, max_frames: int | None = None, workers: int = 1, progress=None) -> Extraction:
     """Extrait les mesures brutes d'un clip. Deux passes de limbe : rayon libre puis rayon imposé.
 
     `progress` : fonction appelée avec l'avancement (0 à 1)."""
+    cv2.setNumThreads(1)  # le parallélisme se fait par image, pas dans chaque opération
     rotation = find_rotation(clip, model_path)
     rows, crops, t_cv, W, H, fps = _detect_all(clip, model_path, max_frames, workers, progress, rotation)
     n = len(rows)
@@ -329,20 +345,25 @@ def extract(clip: str, model_path: str, max_frames: int | None = None, workers: 
     if progress:
         progress(0.85)
     # Passe 2 : rayon imposé, départ = repère MediaPipe corrigé de son biais ; puis reflets.
-    for (k, e, crop, ox, oy, cx, cy, r0) in crops:
-        rm = r_med[e]
-        fit = None
-        if rm is not None:
-            x0, y0 = cx + off[e][0], cy + off[e][1]
-            fit = fit_limbus(crop, x0, y0, rm, fixed_r=rm, prior_y=y0)
-        if fit:
-            ex.lb[k, e] = (fit["cx"] + ox, fit["cy"] + oy, fit["r"])
-            ex.lb_rms[k, e] = fit["rms"]
-            gx, gy, gr = fit["cx"], fit["cy"], fit["r"]
-        else:
-            gx, gy, gr = cx, cy, r0
-        for j, (x, y, s, a) in enumerate(find_glints(crop, gx, gy, gr, MAX_GLINTS)):
-            ex.gl[k, e, j] = (x + ox, y + oy, s, a)
+    # Calcul pur Python/numpy : réparti sur des processus (les fils se gêneraient mutuellement).
+    jobs = [(k, e, crop, ox, oy, cx, cy, r0, r_med[e], off[e]) for (k, e, crop, ox, oy, cx, cy, r0) in crops]
+    if workers > 1 and len(jobs) > 600:
+        size = 200
+        parts = [jobs[i : i + size] for i in range(0, len(jobs), size)]
+        with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
+            fitted = []
+            for i, part in enumerate(pool.map(_fit_part, parts)):
+                fitted.extend(part)
+                if progress:
+                    progress(0.85 + 0.13 * (i + 1) / len(parts))
+    else:
+        fitted = _fit_part(jobs)
+    for k, e, lb, rms, glints in fitted:
+        if lb is not None:
+            ex.lb[k, e] = lb
+            ex.lb_rms[k, e] = rms
+        for j, g in enumerate(glints):
+            ex.gl[k, e, j] = g
 
     try:
         import mediapipe

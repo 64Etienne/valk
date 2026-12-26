@@ -14,6 +14,17 @@ export interface DisplayLog {
   frames: { n: number; maxGapMs: number; late: number };
 }
 
+interface UiLog {
+  darkOn: number[];
+  darkOff: number[];
+  segOn: number[];
+  n: number;
+  maxGap: number;
+  late: number;
+}
+/** Emplacement du journal dans la mémoire du fil d'affichage. */
+type UiGlobal = { __valkLog?: UiLog };
+
 /**
  * Affiche le protocole. Tout se décide dans UNE boucle, sur le fil d'affichage, à partir de
  * l'horodatage de chaque image : la cible, les flashs et les instants enregistrés partagent donc la
@@ -37,7 +48,6 @@ export function StimulusView({
   const dark = useSharedValue(false);
   const seg = useSharedValue(-1);
   const last = useSharedValue(-1);
-  const log = useSharedValue({ darkOn: [] as number[], darkOff: [] as number[], segOn: [] as number[], n: 0, maxGap: 0, late: 0 });
   const [prompt, setPrompt] = useState<{ text: string; arrow: string | null } | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const done = useRef(onDone);
@@ -56,13 +66,17 @@ export function StimulusView({
     "worklet";
     if (!running.value) return;
     const now = frame.timestamp;
+    // Le journal est un objet ordinaire du fil d'affichage, PAS une valeur partagée : lire `.value`
+    // peut en rendre une copie, et les ajouts faits sur place seraient perdus d'une image à l'autre.
+    const ui = globalThis as unknown as UiGlobal;
     if (start.value < 0) {
       start.value = now;
+      ui.__valkLog = { darkOn: [], darkOff: [], segOn: [], n: 0, maxGap: 0, late: 0 };
       scheduleOnRN(armPrompts);
     }
     const t = now - start.value;
     const s = stimulusAt(plan, t, seg.value);
-    const L = log.value;
+    const L = ui.__valkLog!;
     if (last.value >= 0) {
       const gap = now - last.value;
       if (gap > L.maxGap) L.maxGap = gap;
@@ -72,7 +86,10 @@ export function StimulusView({
     L.n += 1;
     if (s.dark && !dark.value) L.darkOn.push(t);
     if (!s.dark && dark.value) L.darkOff.push(t);
-    if (s.seg !== seg.value) L.segOn[s.seg] = t;
+    if (s.seg !== seg.value) {
+      while (L.segOn.length < s.seg) L.segOn.push(-1); // segment sauté : pas d'instant relevé
+      L.segOn[s.seg] = t;
+    }
     seg.value = s.seg;
     dark.value = s.dark;
     x.value = s.x;
@@ -86,7 +103,6 @@ export function StimulusView({
 
   useEffect(() => {
     if (active) {
-      log.value = { darkOn: [], darkOff: [], segOn: [], n: 0, maxGap: 0, late: 0 };
       start.value = -1;
       seg.value = -1;
       last.value = -1;

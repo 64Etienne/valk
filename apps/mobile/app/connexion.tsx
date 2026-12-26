@@ -40,7 +40,6 @@ export default function Connexion() {
       setMsg({ ok: true, text: "Connecté." });
       setTimeout(() => (router.canGoBack() ? router.back() : router.replace("/")), 700);
     } catch (e) {
-      seen.current = null;
       setMsg({ ok: false, text: `Connexion impossible : ${e instanceof Error ? e.message : "réseau"}.` });
     }
     setBusy(false);
@@ -81,6 +80,17 @@ export default function Connexion() {
           )}
         </View>
         {msg && <Text style={[ui.body, { color: msg.ok ? C.ok : C.bad, fontWeight: "700" }]}>{msg.text}</Text>}
+        {msg && !msg.ok && perm?.granted && (
+          <Pressable
+            style={({ pressed }) => [ui.secondary, pressed && ui.pressed]}
+            onPress={() => {
+              seen.current = null; // un code refusé n'est relu que sur demande, jamais en boucle
+              setMsg(null);
+            }}
+          >
+            <Text style={ui.secondaryText}>Scanner à nouveau</Text>
+          </Pressable>
+        )}
 
         <Text style={ui.h2}>Ou à la main</Text>
         <TextInput

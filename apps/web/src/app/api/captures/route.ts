@@ -59,6 +59,11 @@ export async function POST(request: Request) {
     }
   }
 
+  // Réponse perdue en route (gros envoi, réseau mobile) : l'app renvoie la même séance. On rend la
+  // première, sinon elle compterait deux fois dans la référence.
+  const same = getStore().findCapture(sessionId, clip.size);
+  if (same) return Response.json({ ok: true, captureId: same, duplicate: true });
+
   const id = newCaptureId(sessionId.slice(0, 48));
   const dir = join(mediaRoot(), id);
   mkdirSync(dir, { recursive: true });

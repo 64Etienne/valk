@@ -93,7 +93,7 @@ export default function Resultat() {
                   <View style={[styles.fill, { width: `${Math.max(3, Math.round(c.job.progress * 100))}%` }]} />
                 </View>
                 <Text style={ui.body}>
-                  {c.job.status === "queued" ? "En file d'attente." : "Lecture de tes yeux image par image, 1 à 3 minutes."} Tu peux fermer cet écran.
+                  {c.job.status === "queued" ? "En file d'attente." : "Lecture de tes yeux image par image, quelques minutes."} Tu peux fermer cet écran.
                 </Text>
               </>
             ) : (

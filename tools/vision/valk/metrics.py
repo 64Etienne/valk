@@ -16,6 +16,9 @@ IRIS_RADIUS_MM = 5.85  # demi-diamètre horizontal visible de l'iris (11,7 ± 0,
 FOCAL_LONG_SIDE = 0.80  # focale vidéo de la caméra frontale / grand côté de l'image (mesurée, iPhone 14 Pro)
 K_PCCR = 0.786  # (10,2 − 5,6) / 5,85 : pccr par unité de sin(rotation)
 SETTLE_MS = 350.0  # temps laissé à l'œil pour rejoindre un point fixe avant de le lire
+# Fin de fixation ignorée : quand le rythme est régulier, l'œil part AVANT la cible. Vu sur les clips
+# réels de juillet 2026 : départ 0,3 s en avance dès le 3e point, ce qui faussait la calibration.
+ANTICIPATION_MS = 330.0
 
 
 def round_or_none(x: float | None, nd: int = 3):
@@ -62,8 +65,8 @@ def fixation_samples(stim: Stimulus, t_ms: np.ndarray, s: np.ndarray, dist: floa
         if ph.kind not in ("fixation", "saccade"):
             continue
         for pt in ph.points():
-            settle = SETTLE_MS if ph.kind == "fixation" else 480.0
-            m = (t_ms >= pt["t0"] + settle) & (t_ms < pt["t1"]) & np.isfinite(s)
+            settle, early = (SETTLE_MS, ANTICIPATION_MS) if ph.kind == "fixation" else (480.0, 0.0)
+            m = (t_ms >= pt["t0"] + settle) & (t_ms < pt["t1"] - early) & np.isfinite(s)
             if m.sum() >= 6:
                 xs.append(math.degrees(math.atan2((pt["x"] - 0.5) * stim.travel_mm, dist)))
                 ys.append(float(np.median(s[m])))
@@ -122,6 +125,7 @@ class PursuitMetrics:
     gain_se: float
     phase_ms: float  # retard (+) ou avance (−) du mouvement lisse
     position_gain: float  # gain de position, saccades comprises
+    position_phase_ms: float  # retard de la position, saccades comprises
     smooth_fraction: float  # part du trajet de la cible couverte sans saccade
     catchup_rate: float  # saccades de rattrapage par seconde
     catchup_amp: float  # amplitude médiane (degrés)
@@ -131,8 +135,28 @@ class PursuitMetrics:
     noise: float
 
 
+def _conjugate(t: np.ndarray, eyes: np.ndarray, B: np.ndarray, fit: PiecewiseFit) -> list[tuple[int, int]]:
+    """Garde les saccades présentes dans les DEUX yeux. Les yeux bougent ensemble (loi de Hering),
+    le bruit de mesure de chaque œil est indépendant : une marche vue d'un seul côté est du bruit.
+    Vérifié sur clips réels (tools/lab/conjugacy.py) : 98 à 100 % des marches ≥ 1° sont conjuguées,
+    79 % seulement entre 0,5 et 1°."""
+    cuts = [(s.k, s.width) for s in fit.steps]
+    amps = []
+    for e in (0, 1):
+        if np.isfinite(eyes[:, e]).mean() < 0.5:
+            return cuts
+        f = fit_piecewise(t, eyes[:, e], B, fixed_cuts=cuts)
+        amps.append({s.k: s.amp for s in f.steps})
+    keep = []
+    for s in fit.steps:
+        a, b = amps[0].get(s.k), amps[1].get(s.k)
+        if a is None or b is None or min(a * np.sign(s.amp), b * np.sign(s.amp)) >= 0.3 * abs(s.amp):
+            keep.append((s.k, s.width))
+    return keep
+
+
 def analyze_pursuit(t_ms: np.ndarray, g: np.ndarray, ph: Phase, stim: Stimulus, dist: float, skip_ms: float = 1000.0,
-                    fixed_cuts: list | None = None) -> tuple[PursuitMetrics | None, PiecewiseFit | None, np.ndarray]:
+                    fixed_cuts: list | None = None, eyes: np.ndarray | None = None) -> tuple[PursuitMetrics | None, PiecewiseFit | None, np.ndarray]:
     m = (t_ms >= ph.t0 + skip_ms) & (t_ms <= ph.t1 - 50.0)
     idx = np.where(m)[0]
     if len(idx) < 60 or np.isfinite(g[idx]).mean() < 0.6:
@@ -146,6 +170,10 @@ def analyze_pursuit(t_ms: np.ndarray, g: np.ndarray, ph: Phase, stim: Stimulus, 
     amp_deg = math.degrees(math.atan2(p["amplitude"] * stim.travel_mm, dist))
     B = np.column_stack([np.sin(w * el), np.cos(w * el)])
     fit = fit_piecewise(t, y, B, fixed_cuts=fixed_cuts)
+    if eyes is not None and fixed_cuts is None and fit.steps:
+        good = _conjugate(t, eyes[idx], B, fit)
+        if len(good) < len(fit.steps):
+            fit = fit_piecewise(t, y, B, fixed_cuts=good)
     a, b = fit.coef
     gain = float(math.hypot(a, b) / amp_deg)
     # propagation : dG = (a·da + b·db) / (|c|·A)
@@ -170,7 +198,7 @@ def analyze_pursuit(t_ms: np.ndarray, g: np.ndarray, ph: Phase, stim: Stimulus, 
     return (
         PursuitMetrics(
             freq_hz=p["freqHz"], peak_speed=amp_deg * w, gain=gain, gain_se=gain_se, phase_ms=phase_ms,
-            position_gain=pos_gain, smooth_fraction=float(1 - comp / path) if path > 0 else float("nan"),
+            position_gain=pos_gain, position_phase_ms=float(-math.atan2(c[1], c[0]) / w * 1000.0), smooth_fraction=float(1 - comp / path) if path > 0 else float("nan"),
             catchup_rate=len(fit.steps) / used if used > 0 else float("nan"),
             catchup_amp=float(np.median(catch)) if catch else float("nan"),
             rmse=float(np.sqrt(np.nanmean((err - np.nanmedian(err)) ** 2))), n_steps=len(fit.steps), used_s=used,

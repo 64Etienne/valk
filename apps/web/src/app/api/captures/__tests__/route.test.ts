@@ -48,11 +48,12 @@ const fake: Runner = async ({ clipPath }, ev) => {
   ev.onReport();
 };
 
-async function send(state: string, opts: { sc?: unknown; hour?: number } = {}) {
+let serial = 0;
+async function send(state: string, opts: { sc?: unknown; hour?: number; session?: string } = {}) {
   const form = new FormData();
   form.append("clip", new File([new Uint8Array([1, 2, 3])], "clip.mov", { type: "video/quicktime" }));
   form.append("sidecar", JSON.stringify(opts.sc ?? sidecar()));
-  form.append("sessionId", "s1");
+  form.append("sessionId", opts.session ?? `s${++serial}`);
   form.append("context", JSON.stringify({ state, localHour: opts.hour ?? 10 }));
   return POST(new Request(url("captures"), { method: "POST", body: form, headers: H }));
 }
@@ -142,6 +143,16 @@ describe("de l'envoi au verdict", () => {
     expect(resumeJobs()).toBe(1);
     await idle();
     expect((await one(j.captureId)).job.status).toBe("done");
+  });
+
+  it("la même séance envoyée deux fois n'est enregistrée qu'une fois", async () => {
+    next = { features: sober() };
+    const before = getStore().listCaptures().length;
+    const a = await (await send("sober", { session: "test-42" })).json();
+    const b = await (await send("sober", { session: "test-42" })).json();
+    await idle();
+    expect(b).toMatchObject({ ok: true, captureId: a.captureId, duplicate: true });
+    expect(getStore().listCaptures()).toHaveLength(before + 1);
   });
 
   it("séance inconnue : 404", async () => {

@@ -84,7 +84,7 @@ def analyze_signal(
 
     pursuits, traces = [], {}
     for ph in stim.of_kind("pursuit"):
-        pm, fit, idx = M.analyze_pursuit(t_ms, g, ph, stim, dist)
+        pm, fit, idx = M.analyze_pursuit(t_ms, g, ph, stim, dist, eyes=g_eye if len(use) == 2 else None)
         if pm is None:
             continue
         # gain de chaque œil séparément : deux mesures indépendantes de la même grandeur
@@ -94,7 +94,7 @@ def analyze_signal(
             per_eye.append(r(pe.gain) if pe else None)
         pursuits.append(dict(
             label=ph.label, freqHz=pm.freq_hz, peakSpeed=r(pm.peak_speed, 1), gain=r(pm.gain, 4), gainSe=r(pm.gain_se, 4),
-            phaseMs=r(pm.phase_ms, 1), positionGain=r(pm.position_gain, 4), smoothFraction=r(pm.smooth_fraction, 4),
+            phaseMs=r(pm.phase_ms, 1), positionGain=r(pm.position_gain, 4), positionPhaseMs=r(pm.position_phase_ms, 1), smoothFraction=r(pm.smooth_fraction, 4),
             catchupRate=r(pm.catchup_rate, 3), catchupAmp=r(pm.catchup_amp, 3), rmse=r(pm.rmse, 3), nSaccades=pm.n_steps,
             usedS=r(pm.used_s, 1), gainPerEye=per_eye,
             saccades=[dict(t=r(s.t * 1000.0, 0), amp=r(s.amp, 2)) for s in fit.steps],

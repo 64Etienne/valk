@@ -59,6 +59,8 @@ export interface ObservabilityStore {
   insertCapture(rec: Omit<CaptureRecord, "report" | "job">): void;
   listCaptures(): CaptureSummary[];
   getCapture(id: string): CaptureRecord | null;
+  /** Capture déjà reçue pour cet identifiant de séance et cette taille de vidéo (envoi répété). */
+  findCapture(sessionId: string, size: number): string | null;
   setReport(id: string, report: AnalysisReport, series: Series | null): void;
   getSeries(id: string): Series | null;
   setJob(id: string, job: JobState): void;
@@ -115,6 +117,7 @@ export function createSqliteStore(path: string): ObservabilityStore {
   }
   const DatabaseSync = loadDatabaseSync();
   const db = new DatabaseSync(path);
+  db.exec("PRAGMA busy_timeout = 5000"); // deux connexions possibles (démarrage, routes)
   migrate(db);
 
   const upsertSession = db.prepare(`
@@ -147,6 +150,7 @@ export function createSqliteStore(path: string): ObservabilityStore {
   const selCapture = db.prepare(
     `SELECT id, session_id, created_at, size, context, report, job, clip_path, sidecar FROM captures WHERE id = ?`,
   );
+  const selSame = db.prepare(`SELECT id FROM captures WHERE session_id = ? AND size = ? LIMIT 1`);
   const selSeries = db.prepare(`SELECT series FROM captures WHERE id = ?`);
   const updReport = db.prepare(`UPDATE captures SET report = ?, series = ? WHERE id = ?`);
   const updJob = db.prepare(`UPDATE captures SET job = ? WHERE id = ?`);
@@ -220,6 +224,9 @@ export function createSqliteStore(path: string): ObservabilityStore {
       if (!r) return null;
       return { ...summary(r), clipPath: r.clip_path as string, sidecar: JSON.parse(r.sidecar as string) as AnySidecar };
     },
+    findCapture(sessionId, size) {
+      return (selSame.get(sessionId, size)?.id as string | undefined) ?? null;
+    },
     setReport(id, report, series) {
       updReport.run(JSON.stringify(report), series ? JSON.stringify(series) : null, id);
     },
@@ -235,12 +242,10 @@ export function createSqliteStore(path: string): ObservabilityStore {
   };
 }
 
-let singleton: ObservabilityStore | null = null;
+// Sur globalThis : le démarrage et chaque route sont des modules distincts, ils doivent partager la connexion.
+const shared = globalThis as unknown as { __valkStore?: ObservabilityStore };
 
 /** Store singleton sur `data/valk.sqlite` (override via VALK_DB_PATH). */
 export function getStore(): ObservabilityStore {
-  if (!singleton) {
-    singleton = createSqliteStore(process.env.VALK_DB_PATH || "data/valk.sqlite");
-  }
-  return singleton;
+  return (shared.__valkStore ??= createSqliteStore(process.env.VALK_DB_PATH || "data/valk.sqlite"));
 }

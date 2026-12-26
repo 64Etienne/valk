@@ -261,7 +261,7 @@ export function applyActualTimes(
   const actual = new Map<number, number>();
   plan.segments.forEach((s, i) => {
     const v = segOn[i];
-    if (v != null && Math.abs(v - s.t0) < 60) actual.set(s.t0, v);
+    if (v != null && v >= 0 && Math.abs(v - s.t0) < 60) actual.set(s.t0, v);
   });
   const fix = (t: number) => actual.get(t) ?? t;
   const phases = tl.phases.map((ph): ProtocolPhase => {

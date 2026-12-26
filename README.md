@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Valk
 
-## Getting Started
+Mesure des mouvements des yeux avec un iPhone, comparés à **ta propre** référence sobre. Le téléphone
+affiche un point à suivre et filme ; le serveur mesure le regard image par image et dit si le suivi
+s'écarte de ton état normal. Ce n'est pas un éthylotest : aucune alcoolémie n'est estimée.
 
-First, run the development server:
+| Dossier | Rôle |
+| --- | --- |
+| `apps/mobile` | App iPhone (Expo SDK 58, s'ouvre dans Expo Go) |
+| `apps/web` | Serveur : réception, file d'analyse, page de suivi `/debug` |
+| `packages/shared` | Protocole du test et format de la fiche, communs au téléphone et au serveur |
+| `tools/vision/valk` | Analyse (Python) : œil, synchronisation, métriques, statistiques, simulateur |
+| `tools/lab` | Essais : faux téléphone à vérité connue, Monte Carlo, épreuves sur clips réels |
+
+## Installer et lancer
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+tools/vision/setup.sh                 # Python, modèle de visage, tests de la mesure
+npm run build -w @valk/web
+VALK_DEBUG_KEY=… VALK_PUBLIC_URL=https://… npm run start -w @valk/web
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`VALK_PUBLIC_URL` doit être en https : la page `/debug?key=…` affiche alors le QR code à scanner dans
+l'app. L'adresse et la clé restent dans le trousseau du téléphone ; elles ne s'écrivent jamais dans le dépôt.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Autres réglages : `VALK_DB_PATH`, `VALK_MEDIA_DIR` (défaut `data/`), `VALK_VISION_DIR`, `VALK_PYTHON`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Publier l'app
 
-## Learn More
+```bash
+EXPO_TOKEN=… npm run publier -w @valk/mobile -- "message"
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Tester
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm test                              # serveur et paquet partagé
+cd tools/vision && .venv/bin/python -m pytest -q tests
+cd tools/lab && ../vision/.venv/bin/python mc_recover.py 40 0.05   # biais et dispersion, à 0,5 g/L simulé
+```

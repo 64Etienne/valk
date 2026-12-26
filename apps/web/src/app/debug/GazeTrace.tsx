@@ -91,11 +91,12 @@ export function GazeTrace({ series }: { series: Series }) {
           </button>
         ))}
       </div>
-      <div className="relative">
+      <div className="overflow-x-auto">
+      <div className="relative min-w-[36rem]">
         <svg
           ref={svg}
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full touch-none select-none"
+          className="w-full touch-pan-x select-none"
           role="img"
           aria-label={`Position du regard et de la cible pendant l'étape ${NAMES[ph.label] ?? ph.label}`}
           onPointerMove={(e) => move(e.clientX)}
@@ -142,6 +143,7 @@ export function GazeTrace({ series }: { series: Series }) {
             <p className="text-zinc-400">{fr((series.t[hover] - ph.t0) / 1000, 2)} s</p>
           </div>
         )}
+      </div>
       </div>
       <div className="mt-1 flex gap-5 text-sm text-zinc-300">
         <span className="flex items-center gap-2">
