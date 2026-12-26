@@ -36,9 +36,29 @@ const runPython: Runner = ({ clipPath, external }, { onProgress, onReport }) =>
       "--out", join(dir, "report.json"), "--overlay", join(dir, "overlay.mp4"),
       ...(external ? ["--external", external] : []),
     ];
-    const child = spawn(python, args, { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    // Groupe de processus à part : l'analyse lance ses propres sous-processus (calcul, ffmpeg), qui
+    // doivent tous s'arrêter avec elle, au délai dépassé comme à l'arrêt du serveur.
+    const child = spawn(python, args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], detached: true });
+    const killAll = () => {
+      try {
+        if (child.pid) process.kill(-child.pid, "SIGKILL");
+      } catch {
+        /* groupe déjà terminé */
+      }
+    };
+    process.once("exit", killAll);
     let err = "";
-    const timer = setTimeout(() => child.kill("SIGKILL"), JOB_TIMEOUT_MS);
+    let late = false;
+    const timer = setTimeout(() => {
+      late = true;
+      killAll();
+      settle(() => fail(new Error("analyse trop longue, interrompue")));
+    }, JOB_TIMEOUT_MS);
+    const settle = (f: () => void) => {
+      clearTimeout(timer);
+      process.off("exit", killAll);
+      f();
+    };
     child.stdout.on("data", (b: Buffer) => {
       const text = b.toString();
       for (const m of text.matchAll(/PROGRESS ([\d.]+)/g)) onProgress(Number(m[1]));
@@ -47,15 +67,14 @@ const runPython: Runner = ({ clipPath, external }, { onProgress, onReport }) =>
     child.stderr.on("data", (b: Buffer) => {
       err = (err + b.toString()).slice(-4000);
     });
-    child.on("error", (e) => {
-      clearTimeout(timer);
-      fail(e);
-    });
-    child.on("close", (code, signal) => {
-      clearTimeout(timer);
-      if (code === 0) return ok();
-      const line = /ERREUR (.+)/.exec(err)?.[1];
-      fail(new Error(signal ? "analyse trop longue, interrompue" : (line ?? `analyse arrêtée (code ${code})`)));
+    child.on("error", (e) => settle(() => fail(e)));
+    child.on("close", (code) => {
+      if (late) return;
+      settle(() => {
+        if (code === 0) return ok();
+        killAll();
+        fail(new Error(/ERREUR (.+)/.exec(err)?.[1] ?? `analyse arrêtée (code ${code})`));
+      });
     });
   });
 

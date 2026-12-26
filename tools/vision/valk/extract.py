@@ -29,6 +29,7 @@ from .eyefit import find_glints, fit_limbus
 
 EXTRACT_VERSION = 3
 MP_LONG_SIDE = 960  # MediaPipe réduit de toute façon le visage à 256 px : inutile de lui donner plus
+MAX_FRAMES = 12_000  # 3 min 20 à 60 images/s : au-delà, ce n'est pas un test Valk
 MAX_GLINTS = 4
 
 # Repères MediaPipe (478 points). Œil 0 = à gauche dans l'image, œil 1 = à droite.
@@ -216,7 +217,7 @@ def find_rotation(clip: str, model_path: str, samples: int = 6) -> int:
     return best[1]
 
 
-def _detect_all(clip: str, model_path: str, max_frames: int | None, workers: int, progress, rotation: int):
+def _detect_all(clip: str, model_path: str, max_frames: int, workers: int, progress, rotation: int):
     """Décode le clip et mesure chaque image, `workers` images à la fois (MediaPipe libère le GIL)."""
     cap = cv2.VideoCapture(clip)
     if not cap.isOpened():
@@ -242,7 +243,7 @@ def _detect_all(clip: str, model_path: str, max_frames: int | None, workers: int
         with ThreadPoolExecutor(workers) as pool:
             pending: deque = deque()
             i = 0
-            while max_frames is None or i < max_frames:
+            while i < max_frames:
                 ok, fr = cap.read()
                 if not ok:
                     break
@@ -282,7 +283,7 @@ def _fit_part(jobs: list) -> list:
     return out
 
 
-def extract(clip: str, model_path: str, max_frames: int | None = None, workers: int = 1, progress=None) -> Extraction:
+def extract(clip: str, model_path: str, max_frames: int = MAX_FRAMES, workers: int = 1, progress=None) -> Extraction:
     """Extrait les mesures brutes d'un clip. Deux passes de limbe : rayon libre puis rayon imposé.
 
     `progress` : fonction appelée avec l'avancement (0 à 1)."""
